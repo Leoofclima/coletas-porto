@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coletas no porto</title>
+<meta name="theme-color" content="#0b5e34">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, de campo — sinalização portuária, legível no sol, sem enfeite
+   IDEA: a prancheta de controle do cais, com abas como as guias de um bloco
+   PICTURE: o próprio formulário, logo abaixo de uma faixa verde com casco e linha d'água
+   COLOUR+TYPE: branco e verde (pedido do cliente), âmbar e vermelho só para atraso; Barlow Condensed + Barlow
+   LAYOUT: uma coluna calma até 760px, abas fixas no topo, cartões empilhados */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1410);--card:light-dark(#fff,#111d17);--ink:light-dark(#0f1f17,#e3efe7);--mut:light-dark(#55705f,#93ab9d);--line:light-dark(#d3e5d9,#23392c);--g:light-dark(#0e7a43,#3fcf83);--on-g:light-dark(#fff,#06140c);--gd:light-dark(#0b5e34,#0f2a1d);--gl:light-dark(#e6f5ec,#163225);--warn:light-dark(#9c5505,#f2a64b);--red:light-dark(#c2361b,#ff7b5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+a{color:var(--g)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 80px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.meta{color:var(--mut);font-size:15px;margin:4px 0 0}
+.vazio{color:var(--mut);text-align:center;padding:32px 14px;border:1.5px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="carregando">
+
+<style>
+.top{background:var(--gd);color:#fff}
+.top .in{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 22px;display:flex;align-items:flex-end;gap:16px}
+.top h1{font-size:clamp(32px,7vw,44px)}
+.top p{margin:6px 0 0;opacity:.85;font-size:15px}
+.top svg{flex:none;width:170px;height:62px;margin-left:auto}
+@media(max-width:520px){.top svg{display:none}}
+nav.tabs{position:sticky;top:0;z-index:5;background:light-dark(#094d2b,#0b2117);overflow-x:auto;scrollbar-width:none}
+nav.tabs .in{display:flex;max-width:760px;margin:0 auto;padding:0 max(4vw,6px)}
+nav.tabs a{flex:1 0 auto;min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;color:#cdebd8;text-decoration:none;font-weight:600;font-size:15px;border-bottom:4px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:#fff;border-bottom-color:#8fe3b2}
+nav.tabs a[hidden]{display:none}
+.n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(255,255,255,.2);font-size:13px}
+.n.alerta{background:#fff;color:#0b5e34}
+.n:empty{display:none}
+.st{max-width:760px;margin:0 auto;padding:10px max(4vw,16px) 0;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.st.on i{background:var(--g)}.st.fila i{background:var(--warn)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+#msg.show{opacity:1}#msg.err{background:var(--red);color:#fff}
+</style>
+<style>
+body.fora nav.tabs,body.fora main,body.fora #st,body.carregando nav.tabs,body.carregando main{display:none}
+body:not(.fora) #auth{display:none}
+#auth{max-width:440px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+#auth h2{font-size:30px;margin-bottom:6px}
+#auth .card{padding:20px}
+#authMsg{min-height:22px;font-weight:600;margin:4px 0 12px}
+#authMsg.err{color:var(--red)}#authMsg.ok{color:var(--g)}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:40px;cursor:pointer;padding:0}
+#st .quem{margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#st .quem span{overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+</style>
+<header class="top"><div class="in">
+  <div><h1>Coletas no porto</h1><p>Sludge, garbage e slop · São Luís</p></div>
+  <svg viewBox="0 0 170 62" aria-hidden="true">
+    <rect x="96" y="10" width="26" height="18" rx="2" fill="#fff"/>
+    <rect x="101" y="14" width="5" height="4" fill="#0b5e34"/><rect x="110" y="14" width="5" height="4" fill="#0b5e34"/>
+    <rect x="106" y="2" width="6" height="9" fill="#8fe3b2"/>
+    <rect x="34" y="20" width="16" height="9" fill="#8fe3b2"/><rect x="52" y="20" width="16" height="9" fill="#fff" opacity=".85"/><rect x="70" y="20" width="16" height="9" fill="#3fcf83"/>
+    <path d="M8 30h150l-14 18H22z" fill="#fff"/><path d="M12 38h142l-3 4H15z" fill="#0b5e34" opacity=".25"/>
+    <path d="M0 50q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v12H0z" fill="#fff" opacity=".2"/>
+  </svg>
+</div></header>
+<nav class="tabs" aria-label="Seções"><div class="in">
+  <a href="#nova" id="t-nova">Nova coleta</a>
+  <a href="#andamento" id="t-andamento">Em andamento <span class="n" id="c-and"></span></a>
+  <a href="#faturamento" id="t-faturamento">Faturamento <span class="n alerta" id="c-fat"></span></a>
+  <a href="#caixa" id="t-caixa" hidden>Caixa <span class="n alerta" id="c-cx"></span></a>
+  <a href="#historico" id="t-historico">Histórico</a>
+  <a href="#cadastros" id="t-cadastros">Cadastros</a>
+</div></nav>
+<div class="st" id="st"><i></i><span id="stTxt">Conectando…</span><span class="quem" id="quem" hidden><span id="quemTxt"></span><button class="lnk" id="sair" type="button">Sair</button></span></div>
+<section id="auth">
+  <div id="aLogin">
+    <h2>Entrar</h2>
+    <p class="lead">Use o e-mail que o administrador cadastrou na equipe.</p>
+    <form class="card" id="fLogin" novalidate>
+      <div class="f"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" inputmode="email"></div>
+      <div class="f"><label for="aSenha">Senha</label><input type="password" id="aSenha" autocomplete="current-password"></div>
+      <p id="authMsg" role="status"></p>
+      <div class="acts" style="flex-direction:column"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeiro acesso: criar minha senha</button></div>
+      <div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="bEsqueci">Esqueci a senha</button></div>
+    </form>
+  </div>
+  <div id="aNova" hidden>
+    <h2>Nova senha</h2>
+    <form class="card" id="fNova" novalidate>
+      <div class="f"><label for="aNovaSenha">Nova senha (mínimo 6 caracteres)</label><input type="password" id="aNovaSenha" autocomplete="new-password"></div>
+      <p id="novaMsg" role="status" style="font-weight:600"></p>
+      <button class="btn" style="width:100%">Salvar nova senha</button>
+    </form>
+  </div>
+  <div id="aSem" hidden>
+    <h2>Acesso não liberado</h2>
+    <div class="card"><p style="margin-top:0">O e-mail <b id="semEmail"></b> ainda não está na equipe deste app.</p><p class="meta">Peça ao administrador para incluir seu e-mail em Cadastros → Equipe com acesso. Depois toque em Tentar de novo.</p>
+    <div class="acts"><button class="btn" id="bDenovo" type="button">Tentar de novo</button><button class="btn sec" id="bSair2" type="button">Sair</button></div></div>
+  </div>
+</section>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<style>
+.view h2{font-size:30px;margin:6px 0 4px}
+.lead{color:var(--mut);margin:0 0 18px}
+.f{display:grid;gap:6px;margin-bottom:18px;align-content:start}
+select{height:52px;min-height:52px}
+.f>label,.lbl{font-weight:600;font-size:15px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+label.chip{position:relative}
+label.chip input{position:absolute;opacity:0;width:1px;height:1px}
+label.chip span,button.chip{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;background:var(--card);cursor:pointer}
+label.chip input:checked+span,button.chip.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+label.chip input:focus-visible+span{outline:3px solid var(--g);outline-offset:2px}
+.chips.big span{min-height:56px;font-size:17px;padding:0 22px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+.box{background:var(--gl);border-radius:12px;padding:14px 14px 2px;margin:-6px 0 18px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;margin-bottom:8px}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--g)}
+.qty{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+.pick{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);text-align:left;cursor:pointer}
+.pick span{overflow:hidden;text-overflow:ellipsis}.pick .ph{color:var(--mut)}
+.pick::after{content:"";flex:none;border:6px solid transparent;border-top-color:var(--mut);margin-top:6px}
+.pick[aria-expanded=true]{border-color:var(--g)}.pick[aria-expanded=true]::after{border-top-color:transparent;border-bottom-color:var(--g);margin:-6px 0 0}
+.menu{border:1.5px solid var(--line);border-radius:12px;margin-top:6px;background:var(--card);box-shadow:0 10px 28px rgb(0 0 0/.12);max-height:320px;overflow-y:auto}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:500;cursor:pointer}
+.opt:last-child{border-bottom:0}
+.opt .ck{width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;flex:none;font-size:14px}
+.opt.one .ck{border-radius:50%}
+.opt.on .ck{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.opt.fecha{justify-content:center;font-weight:700;color:var(--g)}
+.btn{min-height:52px;padding:0 22px;border:0;border-radius:12px;background:var(--g);color:var(--on-g);font-weight:700;font-size:17px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.red{background:transparent;color:var(--red);border:1.5px solid var(--line)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px;border-radius:10px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.acts .btn:first-child{flex:1 1 200px}
+</style>
+<main class="wrap">
+<section class="view" id="v-nova">
+<form id="form" novalidate>
+  <h2 id="fTitle">Início de coleta</h2>
+  <p class="lead" id="fLead">O fim da coleta é registrado na aba Em andamento.</p>
+  <fieldset><legend>Material * <span class="meta" style="font-weight:400">(escolha um)</span></legend><div class="chips big">
+    <label class="chip"><input type="radio" name="mat" value="sludge"><span>Sludge</span></label>
+    <label class="chip"><input type="radio" name="mat" value="garbage"><span>Garbage</span></label>
+    <label class="chip"><input type="radio" name="mat" value="slop"><span>Slop</span></label>
+  </div></fieldset>
+  <div class="f"><label for="navio">Nome do navio *</label><input id="navio" name="navio" autocomplete="off" autocapitalize="characters"></div>
+    <div class="f"><label for="porto">Porto *</label><select id="porto" name="porto"></select><small class="meta" id="h-porto" hidden>Nenhum porto cadastrado. <a href="#cadastros">Cadastrar</a></small></div>
+    <div class="f"><label for="agencia">Agência *</label><select id="agencia" name="agencia"></select><small class="meta" id="h-agencia" hidden>Nenhuma agência cadastrada. <a href="#cadastros">Cadastrar</a></small></div>
+  <fieldset><legend>Negociação *</legend><div class="chips big">
+    <label class="chip"><input type="radio" name="neg" value="free"><span>Free</span></label>
+    <label class="chip"><input type="radio" name="neg" value="cash"><span>In cash</span></label>
+    <label class="chip"><input type="radio" name="neg" value="faturado"><span>Faturado</span></label>
+  </div></fieldset>
+  <div class="box" id="cashBox" hidden>
+    <div class="f"><label for="valor">Valor recebido em dinheiro</label><div class="qty"><input id="valor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="BRL">R$</option><option value="USD">US$</option></select></div>
+    <small class="meta" id="cashNota">Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.</small></div>
+  </div>
+  <div class="box" id="fatBox" hidden>
+    <label class="chk"><input type="checkbox" name="mesma" checked> A própria agência do navio paga</label>
+    <div class="f" id="pagBox" hidden><label for="pagadora">Agência que vai pagar *</label><select id="pagadora" name="pagadora"></select></div>
+    <p class="meta" style="margin:-4px 0 12px" id="fatNota">Cria a tarefa de mandar o e-mail pedindo faturamento.</p>
+  </div>
+  <div class="f"><span class="lbl">Motorista *</span><div id="motBox"></div></div>
+  <div class="f"><span class="lbl">Ajudantes</span><div id="ajBox"></div></div>
+  <div class="f"><span class="lbl">Placas</span><div id="plBox"></div></div>
+  <div class="f"><label for="inicio">Início</label><input type="datetime-local" id="inicio" name="inicio"></div>
+  <div id="fimBox" hidden>
+    <h3 style="font-size:22px;margin:4px 0 12px">Fim da coleta</h3>
+    <div class="f"><label for="fim">Término</label><input type="datetime-local" id="fim" name="fim"></div>
+    <div id="fimQ"></div>
+  </div>
+  <div class="f"><label for="obs">Observações</label><textarea id="obs" name="obs"></textarea></div>
+  <div class="acts"><button class="btn" id="fSubmit">Iniciar coleta</button><button type="button" class="btn sec" id="fCancel" hidden>Cancelar edição</button></div>
+</form>
+
+</section>
+
+<style>
+.row1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.row1 h3{font-size:24px}
+.tag{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--gl);color:var(--g)}
+.tag.cash{background:light-dark(#fff1dc,#36270f);color:var(--warn)}
+.tag.cancel{background:light-dark(#fde6e1,#3a1a14);color:var(--red)}
+.cancelf{margin-top:14px;padding:14px;border-radius:12px;background:light-dark(#fff4f1,#2a1612);border:1.5px solid var(--red)}
+.tag.free{background:light-dark(#eef2f0,#1c2a23);color:var(--mut)}
+.pr{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pr span{font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:8px;padding:2px 10px}
+.fimf{margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--line)}
+</style>
+<section class="view" id="v-andamento" hidden>
+  <h2>Em andamento</h2>
+  <p class="lead">Coletas iniciadas que ainda não foram finalizadas.</p>
+  <div id="andList"></div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sum div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.sum div:first-child{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.sum b{display:block;font:700 clamp(24px,5vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.sum span{font-size:14px;opacity:.85}
+.aviso{background:light-dark(#fff3e6,#33230f);border:1.5px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:500}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{flex:1;min-height:46px;border:0;background:var(--card);font-weight:600;cursor:pointer;font-size:15px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--on-g)}
+.age{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gl);white-space:nowrap}
+.age.warn{background:light-dark(#fff0dc,#3a2a12);color:var(--warn)}
+.age.late{background:var(--red);color:#fff}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.frow label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.mail{width:100%;min-height:220px;font-size:14px;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.steps div{font-size:12.5px;font-weight:600;color:var(--mut);border-top:5px solid var(--line);padding-top:6px;line-height:1.2}
+.steps .done{border-color:var(--g);color:var(--g)}
+.steps .cur{border-color:var(--warn);color:var(--ink)}
+.prox{border-radius:10px;padding:10px 12px;font-weight:600;background:light-dark(#f2f5f3,#16231c)}
+.prox.go{background:var(--gl);color:var(--ink);box-shadow:inset 4px 0 0 var(--g)}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:40px;cursor:pointer;padding:0}
+</style>
+<section class="view" id="v-faturamento" hidden>
+  <h2>Faturamento</h2>
+  <p class="lead" id="fatLead">Cada coleta faturada vira uma tarefa de mandar e-mail pedindo o faturamento.</p>
+  <div id="fatAviso"></div>
+  <div class="seg" id="segF">
+    <button type="button" data-s="fazer">A fazer</button>
+    <button type="button" data-s="aguardando">Aguardando</button>
+    <button type="button" data-s="concluido">Concluídos</button>
+  </div>
+  <div id="fatList"></div>
+</section>
+
+<style>
+.cx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cx:last-child{border-bottom:0}
+.cx .v{font-weight:700;white-space:nowrap;text-align:right}
+.cx .v.out{color:var(--red)}.cx .v.in{color:var(--g)}
+.cx .ops{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cx .chk{margin:0;min-height:40px;font-size:14px}
+.mes{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.mes select{width:auto;flex:1}
+</style>
+<section class="view" id="v-caixa" hidden>
+  <h2>Caixa interno</h2>
+  <p class="lead">Só você vê esta aba. Controle das coletas in cash: o valor que a equipe informa entra direto no saldo. Use os lançamentos manuais para ajustes e saídas.</p>
+  <div class="sum" id="cxSum"></div>
+  <div id="cxPend"></div>
+  <form class="card" id="cxForm" novalidate>
+    <h3 style="font-size:22px;margin-bottom:12px">Novo lançamento</h3>
+    <div class="chips" style="margin-bottom:14px">
+      <label class="chip"><input type="radio" name="tipo" value="entrada" checked><span>Entrada</span></label>
+      <label class="chip"><input type="radio" name="tipo" value="saida"><span>Saída</span></label>
+    </div>
+    <div class="two">
+      <div class="f"><label for="cxValor">Valor</label><div class="qty"><input id="cxValor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="BRL">R$</option><option value="USD">US$</option></select></div></div>
+      <div class="f"><label for="cxData">Data</label><input type="date" id="cxData" name="data"></div>
+    </div>
+    <div class="f"><label for="cxDesc">Descrição</label><input id="cxDesc" name="desc" placeholder="Ex.: combustível, depósito no banco"></div>
+    <button class="btn">Lançar</button>
+  </form>
+  <div class="mes"><select id="cxMes" aria-label="Mês"></select></div>
+  <div class="card" id="cxList"></div>
+</section>
+
+<style>
+.hist summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary b{font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:14px 0 6px;font-size:15px}
+.dl dt{color:var(--mut)}.dl dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:420px){.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}}
+#busca{margin-bottom:14px}
+</style>
+<section class="view" id="v-historico" hidden>
+  <h2>Histórico</h2>
+  <p class="lead">Todas as coletas. Toque numa coleta para ver, editar ou excluir.</p>
+  <input id="busca" type="search" placeholder="Buscar navio, porto, agência, motorista ou placa" aria-label="Buscar">
+  <div class="seg" id="segH"><button type="button" data-s="todas">Coletas</button><button type="button" data-s="canceladas">Canceladas</button></div>
+  <div id="histList"></div>
+</section>
+
+<style>
+.cad h3{font-size:22px;margin-bottom:10px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.it b{flex:1 1 140px;font-weight:600}
+.op{min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.op.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.x{min-height:40px;min-width:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);cursor:pointer;font-weight:700}
+</style>
+<section class="view" id="v-cadastros" hidden>
+  <h2>Cadastros</h2>
+  <p class="lead">Cadastre uma vez e a equipe só toca para escolher na coleta.</p>
+  <div id="cadList"></div>
+</section>
+</main>
+
+<script src="supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAT={sludge:'Sludge',garbage:'Garbage',slop:'Slop'},NEG={free:'Free',cash:'In cash',faturado:'Faturado'},UN=['m³','litros','kg','tambores','sacos'];
+const money=(n,m)=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:m||'BRL'});
+const pad=n=>String(n).padStart(2,'0');
+const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const hoje=()=>loc(Date.now()).slice(0,10);
+const fmt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const fmtD=t=>t?new Date(t).toLocaleDateString('pt-BR'):'—';
+const dias=t=>Math.max(0,Math.floor((Date.now()-t)/864e5));
+const num=v=>{let s=String(v??'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const x=parseFloat(s);return isFinite(x)?x:''};
+const nfmt=n=>n===''||n==null?'':(+n).toLocaleString('pt-BR');
+const dur=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?`há ${m} min`:`há ${Math.floor(m/60)} h ${pad(m%60)} min`};
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mats=r=>r.materiais||[];
+const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
+const F=$('#form'),COLS=['coletas','cad','caixa'];
+let R={coletas:[],cad:[],caixa:[]},remote={coletas:[],cad:[],caixa:[]};
+let db=null,meId='',dono=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
+let sel={mot:'',aj:[],pl:[]},openPick=null;
+const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
+let fila=[];try{fila=JSON.parse(localStorage.getItem('coletas.sb.fila')||'[]')}catch(e){}
+const guarda=()=>{try{localStorage.setItem('coletas.sb.fila',JSON.stringify(fila))}catch(e){}};
+let tm;function msg(t,err){const m=$('#msg');m.textContent=t;m.className='show'+(err?' err':'');clearTimeout(tm);tm=setTimeout(()=>m.className='',3400)}
+function status(){const s=$('#st'),t=$('#stTxt');
+  if(fila.length){s.className='st fila';t.textContent=`${fila.length} ${fila.length>1?'registros aguardando':'registro aguardando'} envio · ficam salvos neste aparelho`}
+  else if(db&&ligado){s.className='st on';t.textContent='Conectado'}
+  else if(db){s.className='st';t.textContent=navigator.onLine===false?'Sem internet · registros ficam no aparelho':'Conectando…'}
+  else{s.className='st';t.textContent='Conectando…'}}
+function merge(){try{if(meEmail)localStorage.setItem('coletas.sb.cache',JSON.stringify({email:meEmail,coletas:remote.coletas,cad:remote.cad,caixa:dono?remote.caixa:[]}))}catch(e){}
+  for(const c of COLS){const m=new Map(remote[c].map(r=>[r.id,r]));for(const f of fila)if(f.col===c){f.del?m.delete(f.id):m.set(f.id,f.d)}R[c]=[...m.values()]}render();status()}
+const comTempo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
+let enviando=false;
+async function envia(){if(!db||!fila.length||enviando)return;enviando=true;
+  for(const f of [...fila]){try{const t=sb.from(TAB[f.col]);
+      const {error}=await comTempo(f.del?t.delete().eq('id',f.id):t.upsert({id:f.id,dados:f.d}),12000);
+      if(error){if(error.code&&!/fetch|network|timeout/i.test(error.message||'')){fila=fila.filter(x=>x!==f);guarda();msg('Sem permissão para salvar este registro.',true);continue}throw error}
+      if(f.del)remote[f.col]=remote[f.col].filter(r=>r.id!==f.id);else remote[f.col]=remote[f.col].filter(r=>r.id!==f.id).concat([f.d]);
+      fila=fila.filter(x=>x!==f);guarda()}catch(e){break}}
+  enviando=false;merge()}
+function grava(col,d){d.atualizadoEm=Date.now();fila=fila.filter(x=>!(x.col===col&&x.id===d.id));fila.push({col,id:d.id,d});guarda();merge();envia()}
+function apaga(col,id){fila=fila.filter(x=>!(x.col===col&&x.id===id));fila.push({col,id,del:true});guarda();merge();envia()}
+const val=(k,d)=>k in draft?draft[k]:(d??'');
+const cadL=t=>R.cad.filter(c=>c.tipo===t).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+const resp=()=>(R.cad.find(c=>c.id==='config')||{}).respFat||'Iuri';
+const uniq=a=>[...new Set(a.map(s=>String(s||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
+
+/* ---------- formulário de início ---------- */
+const fMats=()=>$$('#form input[name=mat]:checked').map(i=>i.value);
+const placasOk=m=>cadL('placa').filter(p=>!(p.ops||[]).length||(p.ops||[]).some(o=>m.includes(o))).map(p=>p.nome);
+const semCad=t=>`<p class="meta" style="margin:0">Nenhum ${t} cadastrado. <a href="#cadastros">Abrir Cadastros</a></p>`;
+function fillSel(name,list){const el=F[name],cur=el.dataset.want??el.value;delete el.dataset.want;const all=uniq([...list,cur]);
+  el.innerHTML=`<option value="">${list.length?'Escolha…':'Nada cadastrado'}</option>`+all.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`).join('');el.value=cur||'';
+  const h=$('#h-'+name);if(h)h.hidden=!!list.length}
+const setV=(n,v)=>{const el=F[n];if(el.tagName==='SELECT')el.dataset.want=v||'';el.value=v||''};
+const pick=(g,list,on,multi,ph)=>{const txt=on.length?on.join(', '):ph;
+  return `<button type="button" class="pick" data-p="${g}" aria-expanded="${openPick===g}"><span class="${on.length?'':'ph'}">${esc(txt)}</span></button>${openPick===g?`<div class="menu">${list.map(n=>{const o=on.includes(n);return `<button type="button" class="opt${o?' on':''}${multi?'':' one'}" data-g="${g}" data-v="${esc(n)}" aria-pressed="${o}"><span class="ck">${o?'✓':''}</span>${esc(n)}</button>`}).join('')}${multi?`<button type="button" class="opt fecha" data-p="${g}">Pronto</button>`:''}</div>`:''}`};
+function rChips(){const ags=cadL('agencia').map(x=>x.nome);fillSel('porto',cadL('porto').map(x=>x.nome));fillSel('agencia',ags);fillSel('pagadora',ags);
+  const m=fMats(),mot=uniq([...cadL('motorista').map(x=>x.nome),sel.mot]),aj=uniq([...cadL('ajudante').map(x=>x.nome),...sel.aj]);
+  $('#motBox').innerHTML=mot.length?pick('mot',mot,sel.mot?[sel.mot]:[],false,'Toque para escolher o motorista'):semCad('motorista');
+  $('#ajBox').innerHTML=aj.length?pick('aj',aj,sel.aj,true,'Toque para escolher os ajudantes'):semCad('ajudante');
+  const pl=uniq([...placasOk(m),...sel.pl]);
+  $('#plBox').innerHTML=!m.length?'<p class="meta" style="margin:0">Escolha o material para ver as placas dessa operação.</p>':pl.length?pick('pl',pl,sel.pl,true,'Toque para escolher as placas'):semCad('veículo para essa operação');
+}
+function rFimQ(){const m=fMats(),old=editId?R.coletas.find(r=>r.id===editId):null;
+  $('#fimQ').innerHTML=m.map(x=>{const q=old?.qtd?.[x]||{};return `<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" name="q_${x}" value="${esc(nfmt(q.q))}" aria-label="Quantidade ${MAT[x]}"><select name="u_${x}" aria-label="Unidade">${UN.map(u=>`<option${u===(q.u||'m³')?' selected':''}>${u}</option>`).join('')}</select></div></div>`}).join('')}
+function toggles(){const n=F.neg.value;$('#cashBox').hidden=n!=='cash';$('#fatBox').hidden=n!=='faturado';$('#pagBox').hidden=F.mesma.checked;$('#fatNota').textContent=`O navio entra no Faturamento com a tarefa de pedir a instrução de faturamento (responsável: ${resp()}).`}
+const campos=['inicio','navio','porto','agencia','pagadora','obs'];
+function salvaRasc(){if(editId)return;const o={mats:fMats(),neg:F.neg.value,mesma:F.mesma.checked,sel};for(const c of campos)o[c]=F[c].value;try{localStorage.setItem('coletas.sb.rasc',JSON.stringify(o))}catch(e){}}
+function resetForm(){F.reset();editId=null;sel={mot:'',aj:[],pl:[]};F.inicio.value=loc(Date.now());
+  $('#fTitle').textContent='Início de coleta';$('#fLead').textContent='O fim da coleta é registrado na aba Em andamento.';
+  $('#fSubmit').textContent='Iniciar coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
+  let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
+  if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=(o.mats||[]).includes(i.value);F.neg.value=o.neg||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],pl:o.sel.pl||[]}}
+  toggles();rChips()}
+function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();editId=id;
+  for(const c of ['navio','porto','agencia','obs'])setV(c,r[c]);F.inicio.value=loc(r.inicio);
+  for(const i of $$('#form input[name=mat]'))i.checked=mats(r).includes(i.value);F.neg.value=r.negociacao||'';
+  F.mesma.checked=!r.agenciaPagadora||r.agenciaPagadora===r.agencia;setV('pagadora',F.mesma.checked?'':r.agenciaPagadora);
+  sel={mot:r.motorista||'',aj:[...(r.ajudantes||[])],pl:[...(r.placas||[])]};
+  const fin=r.status==='finalizada';$('#fimBox').hidden=!fin;if(fin)F.fim.value=r.fim?loc(r.fim):'';
+  $('#cashNota').textContent=r.cashLancado?'Valor já informado. Preencha só se precisar corrigir.':'Entra no controle de caixa.';
+  $('#fTitle').textContent='Editar coleta';$('#fLead').textContent=`${r.navio} · iniciada em ${fmt(r.inicio)}`;
+  $('#fSubmit').textContent='Salvar alterações';$('#fCancel').hidden=false;toggles();rChips();rFimQ();location.hash='nova';scrollTo(0,0)}
+F.addEventListener('input',salvaRasc);
+F.addEventListener('change',e=>{if(e.target.name==='mat'){const ok=placasOk(fMats());sel.pl=sel.pl.filter(p=>ok.includes(p));rChips();rFimQ()}toggles();salvaRasc()});
+$('#fCancel').addEventListener('click',()=>{const back=editId;resetForm();location.hash=back?'historico':'nova'});
+F.addEventListener('submit',e=>{e.preventDefault();
+  const tx=n=>F[n].value.trim(),m=fMats(),neg=F.neg.value,err=[];
+  if(!m.length)err.push('material');if(!tx('navio'))err.push('navio');if(!tx('porto'))err.push('porto');if(!tx('agencia'))err.push('agência');
+  if(!neg)err.push('negociação');if(neg==='faturado'&&!F.mesma.checked&&!tx('pagadora'))err.push('agência que paga');if(!sel.mot)err.push('motorista');
+  if(err.length){msg('Falta preencher: '+err.join(', '),true);return}
+  const old=editId?R.coletas.find(r=>r.id===editId):null;
+  const d={...(old||{}),id:old?.id||novoId(),materiais:m,navio:tx('navio').toUpperCase(),porto:tx('porto'),agencia:tx('agencia'),negociacao:neg,
+    agenciaPagadora:neg==='faturado'?(F.mesma.checked?tx('agencia'):tx('pagadora')):'',motorista:sel.mot,ajudantes:[...sel.aj],placas:[...sel.pl],
+    inicio:new Date(F.inicio.value).getTime()||old?.inicio||Date.now(),obs:tx('obs'),status:old?.status||'andamento',criadoPor:old?.criadoPor||meId,criadoEm:old?.criadoEm||Date.now()};
+  if(neg==='faturado')d.fat=old?.fat?{...old.fat}:{status:'instrucao',criadaEm:Date.now()};else delete d.fat;
+  if(old?.status==='finalizada'){d.fim=new Date(F.fim.value).getTime()||old.fim;d.qtd={};for(const x of m)d.qtd[x]={q:num(F['q_'+x]?.value),u:F['u_'+x]?.value||'m³'}}
+  const v=num(F.valor.value);
+  if(neg==='cash'&&v!==''){d.cashValor=v;d.cashMoeda=F.moeda.value;d.cashLancado=true}
+  if(neg!=='cash'){delete d.cashValor;delete d.cashMoeda;d.cashLancado=false}
+  grava('coletas',d);
+  msg(old?'Alterações salvas.':neg==='faturado'?`Coleta iniciada. ${d.navio} entrou no Faturamento para ${resp()}.`:'Coleta iniciada. Finalize em Em andamento.');
+  if(!old)try{localStorage.removeItem('coletas.sb.rasc')}catch(e){}
+  resetForm();location.hash=old?'historico':'andamento'});
+
+/* ---------- em andamento ---------- */
+const tagN=r=>`<span class="tag ${r.negociacao==='cash'?'cash':r.negociacao==='free'?'free':''}">${NEG[r.negociacao]||'—'}</span>`;
+const chipsTxt=r=>`<div class="pr">${matTxt(r).map(p=>`<span>${esc(p)}</span>`).join('')}${(r.placas||[]).map(p=>`<span>${esc(p)}</span>`).join('')}</div>`;
+const opts=(arr,s)=>arr.map(o=>`<option value="${esc(o[0]??o)}"${(o[0]??o)===s?' selected':''}>${esc(o[1]??o)}</option>`).join('');
+function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>a.inicio-b.inicio);
+  $('#andList').innerHTML=L.length?L.map(r=>{const id=esc(r.id),k=p=>`data-k="${p}:${id}"`;
+    return `<article class="card"><div class="row1"><h3>${esc(r.navio)}</h3>${tagN(r)}</div>
+    <p class="meta">${esc(r.porto)} · agência ${esc(r.agencia)} · início ${fmt(r.inicio)} (${dur(r.inicio)})</p>
+    <p class="meta">Motorista ${esc(r.motorista)}${(r.ajudantes||[]).length?' · Ajudantes: '+esc(r.ajudantes.join(', ')):''}</p>${chipsTxt(r)}
+    ${abertos.has(r.id)?`<div class="fimf">
+      <div class="f"><label>Término</label><input type="datetime-local" ${k('fim')} value="${esc(val('fim:'+r.id,loc(Date.now())))}"></div>
+      ${mats(r).map(x=>`<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" ${k('q_'+x)} value="${esc(val('q_'+x+':'+r.id))}" aria-label="Quantidade ${MAT[x]}"><select ${k('u_'+x)} aria-label="Unidade">${opts(UN,val('u_'+x+':'+r.id,'m³'))}</select></div></div>`).join('')}
+      ${r.negociacao==='cash'&&!r.cashLancado?`<div class="f"><label>Valor recebido em dinheiro</label><div class="qty"><input inputmode="decimal" ${k('cv')} value="${esc(val('cv:'+r.id))}" placeholder="0,00" aria-label="Valor"><select ${k('cm')} aria-label="Moeda">${opts([['BRL','R$'],['USD','US$']],val('cm:'+r.id,'BRL'))}</select></div></div>`:''}
+      <div class="f"><label>Observações finais</label><textarea ${k('ob')}>${esc(val('ob:'+r.id))}</textarea></div>
+      <div class="acts"><button class="btn" data-a="concluir" data-id="${id}">Concluir coleta</button><button class="btn sec" data-a="fechar" data-id="${id}">Voltar</button></div></div>`
+    :cancelAb.has(r.id)?`<div class="cancelf"><div class="f" style="margin-bottom:12px"><label>Motivo do cancelamento *</label><textarea ${k('mc')} placeholder="Ex.: navio desatracou antes da coleta">${esc(val('mc:'+r.id))}</textarea></div>
+      <div class="acts"><button class="btn" style="background:var(--red);color:#fff" data-a="confCancel" data-id="${id}">Confirmar cancelamento</button><button class="btn sec" data-a="fechaCancel" data-id="${id}">Voltar</button></div></div>`
+    :`<div class="acts" style="margin-top:14px"><button class="btn" data-a="finalizar" data-id="${id}">Finalizar coleta</button><button class="btn sec" data-a="editar" data-id="${id}">Editar</button><button class="btn red" data-a="cancelar" data-id="${id}">Cancelar coleta</button></div>`}</article>`}).join('')
+  :`<p class="vazio">Nenhuma coleta em andamento. Ao iniciar uma coleta, ela aparece aqui até ser finalizada.</p>`}
+
+/* ---------- faturamento ---------- */
+const cfgDoc=()=>R.cad.find(c=>c.id==='config')||{id:'config',tipo:'config'};
+const nfQuem=()=>cfgDoc().nfQuem||'Vanessa';
+const D30=30*864e5;
+const stF=r=>({pendente:'instrucao',enviado:'aguardaPagamento',pago:'concluido'})[r.fat?.status]||r.fat?.status||'instrucao';
+const checaEm=r=>r.fat.proximaChecagem||((r.fat.nfEnviadaEm||Date.now())+D30);
+const ANT={aguardaInstrucao:'instrucao',nfVanessa:'aguardaInstrucao',aguardaNF:'nfVanessa',enviarNF:'aguardaNF',aguardaPagamento:'enviarNF',concluido:'aguardaPagamento'};
+const FS={instrucao:'Pedir instrução',aguardaInstrucao:'Aguardando instrução',nfVanessa:'Pedir NF',aguardaNF:'Aguardando NF',enviarNF:'Enviar NF',aguardaPagamento:'Aguardando pagamento',concluido:'Concluído'};
+function etapa(r){const s=stF(r),a=r.agenciaPagadora,v=nfQuem(),f=r.fat;
+  switch(s){
+  case 'instrucao':return{s,p:0,fazer:true,t:`Mandar e-mail para ${a} pedindo instrução de faturamento`,mail:'instrucao',acts:[['E-mail enviado','aguardaInstrucao','instrEnviadaEm']],desde:r.fim||r.inicio};
+  case 'aguardaInstrucao':return{s,p:0,fazer:false,t:`Aguardando instrução de faturamento de ${a}`,acts:[['Instrução recebida','nfVanessa','instrRecebidaEm']],desde:f.instrEnviadaEm};
+  case 'nfVanessa':return{s,p:1,fazer:true,t:`Mandar e-mail para ${v} pedindo o faturamento da NF`,mail:'vanessa',acts:[[`E-mail enviado para ${v}`,'aguardaNF','nfPedidaEm']],desde:f.instrRecebidaEm};
+  case 'aguardaNF':return{s,p:1,fazer:false,t:`Aguardando a NF de ${v}`,acts:[['NF recebida','enviarNF','nfRecebidaEm']],desde:f.nfPedidaEm};
+  case 'enviarNF':return{s,p:2,fazer:true,t:`Mandar e-mail para ${a} com a NF`,mail:'nf',acts:[['NF enviada para a agência','aguardaPagamento','nfEnviadaEm']],desde:f.nfRecebidaEm};
+  case 'aguardaPagamento':{const due=Date.now()>=checaEm(r),d=Math.ceil((checaEm(r)-Date.now())/864e5);
+    return{s,p:3,fazer:due,t:due?`Checar se ${a} pagou`:`Checar pagamento em ${d} ${d===1?'dia':'dias'} (${fmtD(checaEm(r))})`,acts:[['Pago, concluir navio','concluido','pagoEm'],...(due?[['Ainda não pago, checar em 7 dias','adiar','']]:[])],desde:due?checaEm(r):f.nfEnviadaEm}}
+  default:return{s:'concluido',p:4,fazer:false,t:`Navio concluído · pago em ${fmtD(f.pagoEm)}`,acts:[],desde:f.pagoEm}}}
+const grupo=r=>{const e=etapa(r);return e.s==='concluido'?'concluido':e.fazer?'fazer':'aguardando'};
+const PASSOS=()=>['Instrução da agência',`NF com ${nfQuem()}`,'NF para a agência','Pagamento'];
+function emailTxt(r,tipo){const qt=matTxt(r).map(t=>'- '+t).join('\n'),dt=fmtD(r.fim||r.inicio),ms=mats(r).map(m=>MAT[m]).join(' / '),vl=r.fat?.valor?`\nValor: ${money(r.fat.valor)}`:'';
+  if(tipo==='vanessa')return `Assunto: Emissão de NF – Navio ${r.navio}
+
+Olá, ${nfQuem()},
+
+Por favor, emitir a nota fiscal referente à coleta abaixo:
+Navio: ${r.navio}
+Porto: ${r.porto}
+Data da coleta: ${dt}
+${qt}${vl}
+Faturar para: ${r.agenciaPagadora}
+${r.fat?.instrucao?`\nInstrução de faturamento da agência:\n${r.fat.instrucao}\n`:''}
+Obrigado,`;
+  if(tipo==='nf')return `Assunto: Nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} – ${ms} – Navio ${r.navio}
+
+Prezados, ${r.agenciaPagadora},
+
+Segue em anexo a nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} referente à coleta realizada no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
+${qt}${vl}
+
+Ficamos à disposição.
+
+Atenciosamente,`;
+  return `Assunto: Instrução de faturamento – ${ms} – Navio ${r.navio}
+
+Prezados, ${r.agenciaPagadora},
+
+Realizamos a coleta no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
+${qt}
+
+Por gentileza, nos enviem a instrução de faturamento (razão social, CNPJ e endereço) para emissão da nota fiscal.
+
+Atenciosamente,`}
+function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada');
+  $('#fatLead').textContent=`Navios faturados, etapa por etapa até o pagamento. Responsável: ${resp()}.`;
+  const atraso=fx.filter(r=>{const e=etapa(r);return e.fazer&&dias(e.desde||r.inicio)>2}).length;
+  $('#fatAviso').innerHTML=atraso?`<div class="aviso">${atraso} ${atraso===1?'navio está com tarefa parada há mais de 2 dias':'navios estão com tarefa parada há mais de 2 dias'}.</div>`:'';
+  const nomes={fazer:'A fazer',aguardando:'Aguardando',concluido:'Concluídos'};
+  for(const b of $$('#segF button')){b.setAttribute('aria-pressed',b.dataset.s===finS);b.textContent=`${nomes[b.dataset.s]} (${fx.filter(r=>grupo(r)===b.dataset.s).length})`}
+  const L=fx.filter(r=>grupo(r)===finS).sort((a,b)=>finS==='concluido'?(b.fat.pagoEm||0)-(a.fat.pagoEm||0):(etapa(a).desde||a.inicio)-(etapa(b).desde||b.inicio));
+  $('#fatList').innerHTML=L.length?L.map(r=>{const e=etapa(r),id=esc(r.id),d=dias(e.desde||r.inicio),f=r.fat;
+    const age=e.s==='concluido'?'<span class="tag">Concluído</span>':`<span class="age ${e.fazer?(d>5?'late':d>2?'warn':''):''}">${d===0?'hoje':'há '+d+(d===1?' dia':' dias')}</span>`;
+    return `<article class="card"><div class="row1"><h3>${esc(r.navio)}</h3>${age}</div>
+    <p class="meta">Faturar para <b>${esc(r.agenciaPagadora)}</b> · ${esc(r.porto)} · coleta ${fmtD(r.fim||r.inicio)}${r.status==='andamento'?' · <b>coleta em andamento</b>':''}</p>${chipsTxt(r)}
+    <div class="steps">${PASSOS().map((t,i)=>`<div class="${i<e.p?'done':i===e.p?'cur':''}">${i<e.p?'✓ ':''}${esc(t)}</div>`).join('')}</div>
+    <div class="prox${e.fazer?' go':''}">${esc(e.t)}</div>
+    ${e.s!=='concluido'?`<p class="meta">Responsável: ${esc(resp())}</p>`:''}
+    ${e.p>=1||e.s==='aguardaInstrucao'?`<div class="f" style="margin:12px 0 0"><label style="font-size:14px">Instrução de faturamento recebida</label><textarea data-k="i:${id}" data-c="instrucao" data-id="${id}" placeholder="Razão social, CNPJ, endereço…">${esc(val('i:'+r.id,f.instrucao))}</textarea></div>`:''}
+    ${e.p>=1?`<div class="frow"><label>Valor (R$)<input inputmode="decimal" data-k="v:${id}" data-c="valor" data-id="${id}" value="${esc(val('v:'+r.id,nfmt(f.valor)))}" placeholder="0,00"></label>
+    <label>Nº da NF<input data-k="n:${id}" data-c="nf" data-id="${id}" value="${esc(val('n:'+r.id,f.nf))}"></label></div>`:''}
+    <div class="acts" style="margin-top:12px">${e.mail?`<button class="btn sm" data-a="mail" data-id="${id}">Ver e copiar e-mail</button>`:''}${e.acts.map(([t,to,st],k)=>`<button class="btn ${e.mail||k?'sec ':''}sm" data-a="etapa" data-id="${id}" data-to="${to}" data-st="${st}">${esc(t)}</button>`).join('')}</div>
+    ${mailId===r.id&&e.mail?`<textarea class="mail" readonly aria-label="Texto do e-mail">${esc(emailTxt(r,e.mail))}</textarea><div class="acts"><button class="btn sm" data-a="copiar" data-id="${id}">Copiar texto</button></div>`:''}
+    ${ANT[e.s]?`<div style="margin-top:8px"><button class="lnk" data-a="voltaEtapa" data-id="${id}">Voltar uma etapa</button></div>`:''}</article>`}).join('')
+  :`<p class="vazio">${finS==='fazer'?'Nenhuma tarefa agora. Coletas marcadas como Faturado entram aqui assim que são iniciadas.':finS==='aguardando'?'Nada aguardando resposta.':'Nenhum navio concluído ainda.'}</p>`}
+
+/* ---------- caixa (só dono) ---------- */
+const pendCx=()=>R.coletas.filter(r=>r.negociacao==='cash'&&!r.cashLancado&&r.status!=='cancelada').sort((a,b)=>a.inicio-b.inicio);
+const doColeta=()=>R.coletas.filter(r=>r.negociacao==='cash'&&r.cashLancado&&r.status!=='cancelada').map(r=>({id:'col:'+r.id,tipo:'entrada',origem:'coleta',coletaId:r.id,navio:r.navio,porto:r.porto,valor:r.cashValor,moeda:r.cashMoeda||'BRL',data:r.fim||r.inicio,conferido:!!r.cashConf}));
+function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()],ms=[...new Set([cxMes,hoje().slice(0,7),...E.map(e=>loc(e.data).slice(0,7))])].sort().reverse();
+  const saldo=m=>E.filter(e=>(e.moeda||'BRL')===m).reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0);
+  const usd=E.some(e=>e.moeda==='USD'),noMes=E.filter(e=>loc(e.data).slice(0,7)===cxMes);
+  const ent=noMes.filter(e=>e.tipo!=='saida'&&(e.moeda||'BRL')==='BRL').reduce((s,e)=>s+(+e.valor||0),0);
+  $('#cxSum').innerHTML=`<div><span>Saldo em caixa</span><b>${money(saldo('BRL'))}</b></div>${usd?`<div><span>Saldo em dólar</span><b>${money(saldo('USD'),'USD')}</b></div>`:''}<div><span>Entradas no mês (R$)</span><b>${money(ent)}</b></div>`;
+  const P=pendCx();
+  $('#cxPend').innerHTML=P.length?`<div class="card" style="border-color:var(--warn)"><h3 style="font-size:22px">Coletas in cash sem valor (${P.length})</h3><p class="meta" style="margin:2px 0 4px">A equipe não informou o valor destas. Lance aqui para entrarem no caixa.</p>${P.map(r=>{const id=esc(r.id);
+    return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(r.motorista)}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
+    <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><select data-k="pm:${id}" aria-label="Moeda">${opts([['BRL','R$'],['USD','US$']],val('pm:'+r.id,r.cashMoeda||'BRL'))}</select><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
+  $('#cxMes').innerHTML=ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}"${m===cxMes?' selected':''}>${new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');
+  const L=noMes.sort((a,b)=>b.data-a.data);
+  $('#cxList').innerHTML=L.length?L.map(e=>{const id=esc(e.id),s=e.tipo==='saida';
+    return `<div class="cx"><div><b>${esc(e.origem==='coleta'?'Coleta · '+e.navio:e.desc||'Lançamento')}</b><p class="meta">${fmtD(e.data)}${e.origem==='coleta'?' · '+esc(e.porto):''}</p></div>
+    <span class="v ${s?'out':'in'}">${s?'−':'+'} ${money(e.valor,e.moeda)}</span>
+    <div class="ops"><label class="chk"><input type="checkbox" data-a="conf" data-id="${id}"${e.conferido?' checked':''}> Conferido</label>${e.origem==='coleta'?`<button class="btn sec sm" data-a="editar" data-id="${esc(e.coletaId)}">Editar coleta</button>`:`<button class="btn red sm" data-a="delcx" data-id="${id}">${delKey==='cx:'+e.id?'Toque de novo para excluir':'Excluir'}</button>`}</div></div>`}).join('')
+  :`<p class="meta" style="text-align:center;margin:12px 0">Nenhum lançamento neste mês.</p>`}
+$('#cxForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=num(f.valor.value);
+  if(v===''||!v){msg('Informe o valor.',true);return}
+  grava('caixa',{id:'m_'+novoId(),tipo:f.tipo.value,origem:'manual',valor:v,moeda:f.moeda.value,desc:f.desc.value.trim(),data:new Date((f.data.value||hoje())+'T12:00').getTime(),conferido:false,criadoPor:meId});
+  f.valor.value='';f.desc.value='';msg('Lançamento feito.')});
+$('#cxMes').addEventListener('change',e=>{cxMes=e.target.value;render()});
+
+/* ---------- histórico ---------- */
+function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='cancelada').length;
+  for(const b of $$('#segH button')){b.setAttribute('aria-pressed',b.dataset.s===histS);b.textContent=b.dataset.s==='todas'?`Coletas (${R.coletas.length-nc})`:`Canceladas (${nc})`}
+  const L=R.coletas.filter(r=>(histS==='canceladas')===(r.status==='cancelada')).filter(r=>!q||[r.navio,r.porto,r.agencia,r.agenciaPagadora,r.motorista,...(r.ajudantes||[]),...(r.placas||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.inicio-a.inicio);
+  $('#histList').innerHTML=L.length?L.slice(0,lim).map(r=>{const id=esc(r.id);
+    return `<details class="card hist" data-h="${id}"${histAb.has(r.id)?' open':''}><summary><div><b>${esc(r.navio)}</b><p class="meta">${fmtD(r.inicio)} · ${esc(r.porto)} · ${esc(matTxt(r).join(', '))}</p></div>
+    ${r.status==='cancelada'?'<span class="tag cancel">Cancelada</span>':r.status==='andamento'?'<span class="tag cash">Em andamento</span>':r.fat&&stF(r)==='concluido'?'<span class="tag">Concluído</span>':tagN(r)}</summary>
+    <dl class="dl">${r.status==='cancelada'?`<dt>Cancelada em</dt><dd>${fmt(r.canceladaEm)}</dd><dt>Motivo</dt><dd><b>${esc(r.motivoCancel)}</b></dd>`:''}<dt>Início</dt><dd>${fmt(r.inicio)}</dd><dt>Término</dt><dd>${fmt(r.fim)}</dd><dt>Porto</dt><dd>${esc(r.porto)}</dd><dt>Agência</dt><dd>${esc(r.agencia)}</dd>
+    <dt>Negociação</dt><dd>${esc(r.fat?'Faturado · '+FS[stF(r)]+' · paga '+r.agenciaPagadora:NEG[r.negociacao]||'—')}</dd>${r.fat?.nf?`<dt>NF</dt><dd>${esc(r.fat.nf)}${r.fat.valor?' · '+esc(money(r.fat.valor)):''}</dd>`:''}
+    <dt>Motorista</dt><dd>${esc(r.motorista)}</dd><dt>Ajudantes</dt><dd>${esc((r.ajudantes||[]).join(', '))||'—'}</dd><dt>Placas</dt><dd>${esc((r.placas||[]).join(', '))||'—'}</dd>
+    <dt>Material</dt><dd>${esc(matTxt(r).join(', '))}</dd>${r.obs||r.obsFim?`<dt>Observações</dt><dd>${esc([r.obs,r.obsFim].filter(Boolean).join(' / '))}</dd>`:''}</dl>
+    <div class="acts">${r.status==='cancelada'?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button></div></details>`}).join('')
+    +(L.length>lim?`<div class="acts"><button class="btn sec" data-a="mais">Mostrar mais (${L.length-lim})</button></div>`:'')
+  :`<p class="vazio">${histS==='canceladas'?'Nenhuma coleta cancelada.':R.coletas.length?'Nenhuma coleta encontrada.':'Nenhuma coleta registrada ainda.'}</p>`}
+
+/* ---------- cadastros ---------- */
+const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['placa','Placas','Ex.: ABC1D23'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
+function rCad(){$('#cadList').innerHTML=GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
+  return `<div class="card cad"><h3>${tit}</h3>${t==='placa'?'<p class="meta" style="margin:-4px 0 10px">Marque em quais operações cada veículo trabalha. Sem marcação, aparece em todas.</p>':''}
+  <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${t==='placa'?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
+  ${L.map(c=>{const id=esc(c.id);return `<div class="it"><b>${esc(c.nome)}</b>${t==='placa'?Object.keys(MAT).map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
+    <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">${delKey==='cad:'+c.id?'Remover?':'×'}</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
+  +(dono?`<div class="card cad"><h3>Equipe com acesso</h3><p class="meta" style="margin:-4px 0 10px">Só quem está nesta lista entra no app. Depois de incluída, a pessoa abre o site e toca em "Primeiro acesso: criar minha senha" com este e-mail.</p>
+  <div class="add"><input type="email" inputmode="email" data-k="eqmail" value="${esc(val('eqmail'))}" placeholder="email@exemplo.com" aria-label="E-mail"><button class="btn sm" data-a="eqadd">Adicionar</button></div>
+  ${equipe.map(p=>{const e=esc(p.email),eu=p.email===meEmail;return `<div class="it"><b style="overflow-wrap:anywhere">${e}${eu?' (você)':''}</b><button class="op${p.admin?' on':''}" data-a="eqadmin" data-e="${e}" aria-pressed="${p.admin}"${eu?' disabled':''}>Admin</button>${eu?'':`<button class="x" data-a="eqdel" data-e="${e}" aria-label="Remover ${e}">${delKey==='eq:'+p.email?'Remover?':'×'}</button>`}</div>`}).join('')}
+  <p class="meta">Admin vê o Caixa e gerencia a equipe.</p></div>`:'')
+  +`<div class="card cad"><h3>Responsável pelo faturamento</h3><p class="meta" style="margin:-4px 0 10px">Quem cuida das tarefas na aba Faturamento.</p>
+  <div class="add"><input data-k="resp" value="${esc(val('resp',resp()))}" aria-label="Responsável"><button class="btn sm" data-a="resp">Salvar</button></div>
+  <h3 style="margin-top:14px">Quem emite a NF</h3><p class="meta" style="margin:-4px 0 10px">Nome usado no e-mail pedindo o faturamento da NF.</p>
+  <div class="add"><input data-k="nfq" value="${esc(val('nfq',nfQuem()))}" aria-label="Quem emite a NF"><button class="btn sm" data-a="nfq">Salvar</button></div></div>`}
+
+/* ---------- render e eventos ---------- */
+function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selectionStart;
+  const dl=a2=>uniq(a2).map(v=>`<option value="${esc(v)}">`).join('');
+  
+  $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
+  $('#c-fat').textContent=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
+  $('#c-cx').textContent=dono?pendCx().length||'':'';
+  $('#t-caixa').hidden=!dono;
+  if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='cadastros')rCad();
+  if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset?.c;if(t.dataset?.k)draft[t.dataset.k]=t.value;if(!c)return;const r=R.coletas.find(x=>x.id===t.dataset.id);if(!r)return;
+  const v=c==='valor'?num(t.value):t.value.trim();delete draft[t.dataset.k];if((r.fat?.[c]??'')===v)return;grava('coletas',{...r,fat:{...r.fat,[c]:v}})});
+document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(h){e.target.open?histAb.add(h):histAb.delete(h)}},true);
+function dois(key,fn){if(delKey===key){delKey=null;fn()}else{delKey=key;render();setTimeout(()=>{if(delKey===key){delKey=null;render()}},5000)}}
+document.addEventListener('click',async e=>{
+  if(openPick&&!e.target.closest('#motBox,#ajBox,#plBox')){openPick=null;rChips()}
+  const pk=e.target.closest('[data-p]');if(pk){openPick=openPick===pk.dataset.p?null:pk.dataset.p;rChips();return}
+  const c=e.target.closest('button[data-g]');if(c){const g=c.dataset.g,v=c.dataset.v;
+    if(g==='mot'){sel.mot=sel.mot===v?'':v;openPick=null}else{const arr=sel[g];sel[g]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}rChips();salvaRasc();return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='finalizar'){abertos.add(id);cancelAb.delete(id);render();return}
+  if(a==='cancelar'){cancelAb.add(id);render();setTimeout(()=>document.querySelector(`[data-k="mc:${CSS.escape(id)}"]`)?.focus(),0);return}
+  if(a==='fechaCancel'){cancelAb.delete(id);render();return}
+  if(a==='fechar'){abertos.delete(id);render();return}
+  if(a==='editar'){editar(id);return}
+  if(a==='mais'){lim+=60;render();return}
+  if(a==='eqadd'){const em=String(val('eqmail')).trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg('Digite um e-mail válido.',true);return}
+    if(equipe.some(p=>p.email===em)){msg('Esse e-mail já está na equipe.',true);return}
+    const {error}=await sb.from('equipe').insert({email:em});if(error){msg('Não foi possível adicionar: '+error.message,true);return}delete draft.eqmail;await carregaEquipe();msg('Incluído na equipe.');return}
+  if(a==='eqadmin'){const em=b.dataset.e,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({admin:!p.admin}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
+  if(a==='eqdel'){const em=b.dataset.e;dois('eq:'+em,async()=>{const {error}=await sb.from('equipe').delete().eq('email',em);if(error){msg('Não foi possível remover.',true);return}await carregaEquipe();msg('Removido da equipe.')});return}
+  if(a==='add'){const t=b.dataset.t,n=String(val('add:'+t)).trim();if(!n){msg('Digite um nome.',true);return}
+    const nome=t==='placa'?n.toUpperCase().replace(/\s+/g,''):n;if(cadL(t).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){msg('Já está cadastrado.',true);return}
+    delete draft['add:'+t];grava('cad',{id:t+'_'+novoId(),tipo:t,nome,ops:[]});return}
+  if(a==='resp'){const n=String(val('resp',resp())).trim()||'Iuri';delete draft.resp;grava('cad',{...cfgDoc(),respFat:n});msg('Responsável salvo.');return}
+  if(a==='nfq'){const n=String(val('nfq',nfQuem())).trim()||'Vanessa';delete draft.nfq;grava('cad',{...cfgDoc(),nfQuem:n});msg('Nome salvo.');return}
+  if(a==='op'){const x=R.cad.find(z=>z.id===id);if(!x)return;const o=x.ops||[],m=b.dataset.m;grava('cad',{...x,ops:o.includes(m)?o.filter(z=>z!==m):[...o,m]});return}
+  if(a==='delcad'){dois('cad:'+id,()=>apaga('cad',id));return}
+  if(a==='conf'){if(id.startsWith('col:')){const r=R.coletas.find(z=>z.id===id.slice(4));if(r)grava('coletas',{...r,cashConf:b.checked})}else{const x=R.caixa.find(z=>z.id===id);if(x)grava('caixa',{...x,conferido:b.checked})}return}
+  if(a==='delcx'){dois('cx:'+id,()=>{apaga('caixa',id);msg('Lançamento excluído.')});return}
+  const r=R.coletas.find(x=>x.id===id);if(!r)return;
+  if(a==='concluir'){const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
+    for(const x of mats(r))qtd[x]={q:num(g('q_'+x)),u:val('u_'+x+':'+id,'m³')};
+    const d={...r,fim,qtd,status:'finalizada',obsFim:String(g('ob')).trim()},cv=num(g('cv'));
+    if(r.negociacao==='cash'&&cv!==''){d.cashLancado=true;d.cashValor=cv;d.cashMoeda=val('cm:'+id,'BRL')}
+    for(const k of Object.keys(draft))if(k.endsWith(':'+id))delete draft[k];abertos.delete(id);grava('coletas',d);
+    msg('Coleta finalizada.');return}
+  if(a==='confCancel'){const mot=String(val('mc:'+id)).trim();if(!mot){msg('Escreva o motivo do cancelamento.',true);document.querySelector(`[data-k="mc:${CSS.escape(id)}"]`)?.focus();return}
+    delete draft['mc:'+id];cancelAb.delete(id);grava('coletas',{...r,status:'cancelada',motivoCancel:mot,canceladaEm:Date.now(),canceladoPor:meId});msg('Coleta cancelada. Está no Histórico, em Canceladas.');return}
+  if(a==='reabrir'){const d={...r,status:'andamento'};delete d.motivoCancel;delete d.canceladaEm;delete d.canceladoPor;grava('coletas',d);msg('Coleta reaberta em Em andamento.');return}
+  if(a==='lancar'){const v=num(val('pv:'+id,nfmt(r.cashValor)));if(v===''||!v){msg('Informe o valor.',true);return}
+    grava('coletas',{...r,cashValor:v,cashMoeda:val('pm:'+id,'BRL'),cashLancado:true});
+    delete draft['pv:'+id];delete draft['pm:'+id];msg('Valor lançado no caixa.');return}
+  if(a==='mail'){mailId=mailId===id?null:id;render();return}
+  if(a==='copiar'){try{await navigator.clipboard.writeText(emailTxt(r,etapa(r).mail));msg('E-mail copiado. Cole no seu e-mail.')}catch(err){const t=b.closest('article').querySelector('.mail');t?.select();msg('Selecione o texto e copie.')}return}
+  const f=s=>({...r,fat:{...r.fat,...s}});
+  if(a==='etapa'){const to=b.dataset.to,st=b.dataset.st,cur=stF(r);mailId=null;
+    if(to==='adiar'){grava('coletas',f({proximaChecagem:Date.now()+7*864e5}));msg('Vou lembrar de checar de novo em 7 dias.');return}
+    if(cur==='aguardaNF'&&!String(val('n:'+id,r.fat.nf||'')).trim()){msg('Informe o nº da NF antes.',true);return}
+    const up={status:to};if(st)up[st]=Date.now();if(to==='aguardaPagamento')up.proximaChecagem=null;
+    grava('coletas',f(up));msg(to==='concluido'?`${r.navio} concluído.`:'Etapa concluída.');return}
+  if(a==='voltaEtapa'){const p=ANT[stF(r)];if(p){mailId=null;grava('coletas',f({status:p}));msg('Voltou uma etapa.')}return}
+  if(a==='excluir')dois('co:'+id,()=>{histAb.delete(id);apaga('coletas',id);msg('Coleta excluída.')})});
+$('#segF').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){finS=s;mailId=null;render()}});
+$('#segH').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){histS=s;lim=60;render()}});
+$('#busca').addEventListener('input',e=>{busca=e.target.value;lim=60;render()});
+
+const views=['nova','andamento','faturamento','caixa','historico','cadastros'];
+function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono))h='nova';tab=h;
+  for(const v of views){$('#v-'+v).hidden=v!==tab;$('#t-'+v).setAttribute('aria-current',v===tab?'page':'false')}render()}
+addEventListener('hashchange',rota);
+$('#cxData').value=hoje();
+for(const c of COLS)R[c]=fila.filter(f=>f.col===c&&!f.del).map(f=>f.d);
+resetForm();rota();status();
+setInterval(()=>{if(tab==='andamento'&&!abertos.size)render()},60000);
+
+/* ---------- Supabase: login e dados ---------- */
+const SB_URL='https://vglmemknriwynhezzkhk.supabase.co',SB_KEY='sb_publishable_AesO5DCG1p7WtQK9dNqKsw__2KZgnte';
+const TAB={coletas:'coletas',cad:'cadastros',caixa:'caixa'};
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let meEmail='',equipe=[],canal=null,iniciado=false;
+const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
+const aMsg=(t,ok)=>{const m=$('#authMsg');m.textContent=t;m.className=ok?'ok':'err'};
+async function carregaEquipe(){if(!dono)return;const {data,error}=await sb.from('equipe').select('email,nome,admin').order('email');if(!error){equipe=data||[];if(tab==='cadastros')render()}}
+async function carregaTudo(){let ok=true;
+  for(const c of dono?COLS:['coletas','cad']){const {data,error}=await sb.from(TAB[c]).select('id,dados');if(error){ok=false;continue}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))}
+  ligado=ok;merge();envia()}
+async function iniciar(session){const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
+  $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
+  let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
+  let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
+  const {data:eq,error}=await sb.from('equipe').select('email,admin').eq('email',meEmail).maybeSingle();
+  if(error){if(!(memb&&memb.email===meEmail)){tela('aSem');$('#semEmail').textContent=meEmail+' (sem conexão para conferir)';return}dono=!!memb.admin}
+  else if(!eq){try{localStorage.removeItem('coletas.sb.membro')}catch(e){}tela('aSem');$('#semEmail').textContent=meEmail;return}
+  else{dono=!!eq.admin;try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:dono}))}catch(e){}}
+  db=sb;tela('app');
+  if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];merge()}
+  rota();status();if(iniciado)return;iniciado=true;
+  await carregaTudo();carregaEquipe();
+  canal=sb.channel('coletas-app');
+  for(const c of dono?COLS:['coletas','cad'])canal.on('postgres_changes',{event:'*',schema:'public',table:TAB[c]},p=>{
+    if(p.eventType==='DELETE'){remote[c]=remote[c].filter(r=>r.id!==p.old?.id)}else if(p.new){const r={...p.new.dados,id:p.new.id};remote[c]=remote[c].filter(x=>x.id!==r.id).concat([r])}merge()});
+  canal.subscribe(st=>{if(st==='SUBSCRIBED'){ligado=true;status()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){status()}});
+  setInterval(envia,30000);
+  addEventListener('online',()=>{carregaTudo()});addEventListener('offline',status);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregaTudo()})}
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
+  if(!em||!pw){aMsg('Preencha e-mail e senha.');return}aMsg('Entrando…',true);
+  const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(error){aMsg(/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e depois entre.':/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message);return}
+  iniciar(data.session)});
+$('#bCriar').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
+  if(!em){aMsg('Digite seu e-mail.');return}if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
+  if(error){aMsg(/registered|exists/i.test(error.message)?'Esse e-mail já tem acesso. Use Entrar ou Esqueci a senha.':'Não foi possível criar: '+error.message);return}
+  if(data.session)iniciar(data.session);else aMsg('Enviamos um link de confirmação para seu e-mail. Abra o link e depois entre aqui.',true)});
+$('#bEsqueci').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase();if(!em){aMsg('Digite seu e-mail acima e toque de novo em Esqueci a senha.');return}
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
+  aMsg(error?'Não foi possível enviar: '+error.message:'Se esse e-mail tiver acesso, enviamos um link para criar uma nova senha.',!error)});
+$('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#aNovaSenha').value;if(pw.length<6){$('#novaMsg').textContent='Mínimo 6 caracteres.';return}
+  const {data,error}=await sb.auth.updateUser({password:pw});if(error){$('#novaMsg').textContent='Erro: '+error.message;return}
+  const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
+const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro')}catch(e){}location.replace(location.href.split('#')[0])};
+$('#sair').addEventListener('click',sair);$('#bSair2').addEventListener('click',sair);
+$('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
+let recup=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recup=true;tela('aNova')}else if(ev==='SIGNED_OUT'){tela('aLogin')}});
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(recup){tela('aNova');return}if(session)iniciar(session);else tela('aLogin')})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
