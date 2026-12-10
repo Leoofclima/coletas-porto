@@ -573,7 +573,7 @@ async function enviaMail(r){const id=r.id,e=etapa(r);if(!e.mail||enviandoId)retu
   const para=String(val('mp:'+id,paraPadrao(r,e.mail))).trim(),cc=String(val('mcc:'+id,cfgE().ccPadrao||'')).trim(),assunto=String(val('ms:'+id,pt.assunto)).trim(),texto=String(val('mt:'+id,pt.texto));
   if(!para){msg('Informe o e-mail do destinatário.',true);return}if(!assunto||!texto.trim()){msg('Assunto e mensagem não podem ficar vazios.',true);return}
   if(navigator.onLine===false){msg('Sem internet agora. Envie quando tiver sinal.',true);return}
-  const fs=anexos[id]||[];if(fs.reduce((t,f)=>t+f.size,0)>8*1024*1024){msg('Anexos muito grandes (máximo 8 MB no total).',true);return}
+  const fs=anexos[id]||[];if(fs.reduce((t,f)=>t+f.size,0)>2.5*1024*1024){msg('Anexos muito grandes: o máximo é 2,5 MB no total.',true);return}
   enviandoId=id;render();
   try{const anx=await Promise.all(fs.map(f=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok({nome:f.name,base64:String(fr.result).split(',')[1]});fr.onerror=no;fr.readAsDataURL(f)})));
     const {data,error}=await sb.functions.invoke('coletas-email',{body:{para,cc,assunto,texto,anexos:anx,coleta_id:id}});
