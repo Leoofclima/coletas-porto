@@ -84,6 +84,7 @@ body:not(.fora) #auth{display:none}
   <a href="#faturamento" id="t-faturamento">Faturamento <span class="n alerta" id="c-fat"></span></a>
   <a href="#caixa" id="t-caixa" hidden>Caixa <span class="n alerta" id="c-cx"></span></a>
   <a href="#historico" id="t-historico">Histórico</a>
+  <a href="#painel" id="t-painel" hidden>Painel</a>
   <a href="#cadastros" id="t-cadastros">Cadastros <span class="n alerta" id="c-cad"></span></a>
 </div></nav>
 <div class="st" id="st"><i></i><span id="stTxt">Conectando…</span><span class="quem" id="quem" hidden><span id="quemTxt"></span><button class="lnk" id="sair" type="button">Sair</button></span></div>
@@ -202,6 +203,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 
 <style>
 .row1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.os{display:block;font-size:13px;font-weight:700;color:var(--g);letter-spacing:.3px;margin-bottom:2px}
 .row1 h3{font-size:24px}
 .tag{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--gl);color:var(--g)}
 .tag.cash{background:light-dark(#fff1dc,#36270f);color:var(--warn)}
@@ -295,10 +297,53 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 @media(max-width:420px){.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}}
 #busca{margin-bottom:14px}
 </style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpis div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.kpis div:first-child{background:var(--gd);border-color:var(--gd);color:#fff}.kpis div:first-child span,.kpis div:first-child small{color:#c4d3e6}
+.kpis b{display:block;font:700 clamp(24px,5vw,32px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;margin:2px 0}
+.kpis span{font-size:14px;color:var(--mut)}.kpis small{display:block;font-size:13px;color:var(--mut)}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.duas .card h3,#relat h3{font-size:22px;margin-bottom:8px}
+.bars .row{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bars .row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .tr{height:12px;border-radius:6px;background:var(--gl);overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--g);border-radius:6px}
+.bars .row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.logl{list-style:none;margin:0;padding:0}.logl li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.logl li:first-child{border-top:0}
+.logbox{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:var(--bg)}.logbox h4{margin:0 0 4px;font-size:15px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+</style>
+<section class="view" id="v-painel" hidden>
+  <h2>Painel</h2>
+  <p class="lead">Resumo para o administrador. Os valores a receber consideram todos os navios em aberto.</p>
+  <div class="mes"><select id="pnMes" aria-label="Mês do painel"></select></div>
+  <div class="kpis" id="pnKpis"></div>
+  <div id="pnAtraso"></div>
+  <div class="duas">
+    <div class="card"><h3>Volume coletado</h3><div class="bars" id="pnMat"></div></div>
+    <div class="card"><h3>Coletas por agência</h3><div class="bars" id="pnAg"></div></div>
+    <div class="card"><h3>Coletas por motorista</h3><div class="bars" id="pnMot"></div></div>
+    <div class="card"><h3>Últimas ações</h3><ul class="logl" id="pnLog"></ul></div>
+  </div>
+  <div class="card" id="relat" style="margin-top:12px">
+    <h3>Relatório para Excel</h3>
+    <p class="meta" style="margin:-4px 0 12px">Escolha o período e os filtros e baixe a planilha com todas as coletas.</p>
+    <div class="filtros">
+      <div class="f"><label for="rDe">De</label><input type="date" id="rDe" data-r="de"></div>
+      <div class="f"><label for="rAte">Até</label><input type="date" id="rAte" data-r="ate"></div>
+      <div class="f"><label for="rAg">Agência</label><select id="rAg" data-r="ag"></select></div>
+      <div class="f"><label for="rMat">Material</label><select id="rMat" data-r="mat"><option value="">Todos</option><option value="sludge">Sludge</option><option value="garbage">Garbage</option><option value="slop">Slop</option></select></div>
+      <div class="f"><label for="rNeg">Negociação</label><select id="rNeg" data-r="neg"><option value="">Todas</option><option value="faturado">Faturado</option><option value="cash">In cash</option><option value="free">Free</option></select></div>
+      <div class="f"><label for="rSit">Situação</label><select id="rSit" data-r="sit"><option value="">Todas</option><option value="finalizada">Finalizada</option><option value="andamento">Em andamento</option><option value="cancelada">Cancelada</option></select></div>
+    </div>
+    <div class="acts" style="align-items:center"><button class="btn" data-a="exportar">Baixar Excel</button><span class="meta" id="rRes"></span></div>
+  </div>
+</section>
+
 <section class="view" id="v-historico" hidden>
   <h2>Histórico</h2>
   <p class="lead">Todas as coletas. Toque numa coleta para ver, editar ou excluir.</p>
-  <input id="busca" type="search" placeholder="Buscar navio, porto, agência, motorista ou placa" aria-label="Buscar">
+  <input id="busca" type="search" placeholder="Buscar OS, navio, porto, agência, motorista ou placa" aria-label="Buscar">
   <div class="seg" id="segH"><button type="button" data-s="todas">Coletas</button><button type="button" data-s="canceladas">Canceladas</button></div>
   <div id="histList"></div>
 </section>
@@ -337,6 +382,8 @@ const nfmt=n=>n===''||n==null?'':(+n).toLocaleString('pt-BR');
 const dur=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?`há ${m} min`:`há ${Math.floor(m/60)} h ${pad(m%60)} min`};
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mats=r=>r.materiais||[];
+const osN=r=>r&&r.numero?String(r.numero).padStart(4,'0'):'';
+const osTag=r=>`<span class="os">${r.numero?'OS '+osN(r):'OS aguardando envio'}</span>`;
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
 let R={coletas:[],cad:[],caixa:[]},remote={coletas:[],cad:[],caixa:[]};
@@ -357,9 +404,9 @@ const comTempo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new E
 let enviando=false;
 async function envia(){if(!db||!fila.length||enviando)return;enviando=true;
   for(const f of [...fila]){try{const t=sb.from(TAB[f.col]);
-      const {error}=await comTempo(f.del?t.delete().eq('id',f.id):t.upsert({id:f.id,dados:f.d}),12000);
+      const {data:volta,error}=await comTempo(f.del?t.delete().eq('id',f.id):t.upsert({id:f.id,dados:f.d}).select('id,dados').maybeSingle(),12000);
       if(error){if(error.code&&!/fetch|network|timeout/i.test(error.message||'')){fila=fila.filter(x=>x!==f);guarda();msg('Sem permissão para salvar este registro.',true);continue}throw error}
-      if(f.del)remote[f.col]=remote[f.col].filter(r=>r.id!==f.id);else remote[f.col]=remote[f.col].filter(r=>r.id!==f.id).concat([f.d]);
+      if(f.del)remote[f.col]=remote[f.col].filter(r=>r.id!==f.id);else remote[f.col]=remote[f.col].filter(r=>r.id!==f.id).concat([volta?.dados?{...volta.dados,id:f.id}:f.d]);
       fila=fila.filter(x=>x!==f);guarda()}catch(e){break}}
   enviando=false;merge()}
 function grava(col,d){d.atualizadoEm=Date.now();fila=fila.filter(x=>!(x.col===col&&x.id===d.id));fila.push({col,id:d.id,d});guarda();merge();envia()}
@@ -434,7 +481,7 @@ const chipsTxt=r=>`<div class="pr">${matTxt(r).map(p=>`<span>${esc(p)}</span>`).
 const opts=(arr,s)=>arr.map(o=>`<option value="${esc(o[0]??o)}"${(o[0]??o)===s?' selected':''}>${esc(o[1]??o)}</option>`).join('');
 function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>a.inicio-b.inicio);
   $('#andList').innerHTML=L.length?L.map(r=>{const id=esc(r.id),k=p=>`data-k="${p}:${id}"`;
-    return `<article class="card"><div class="row1"><h3>${esc(r.navio)}</h3>${tagN(r)}</div>
+    return `<article class="card"><div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div>${tagN(r)}</div>
     <p class="meta">${esc(r.porto)} · agência ${esc(r.agencia)} · início ${fmt(r.inicio)} (${dur(r.inicio)})</p>
     <p class="meta">Motorista ${esc(r.motorista)}${(r.ajudantes||[]).length?' · Ajudantes: '+esc(r.ajudantes.join(', ')):''}</p>${chipsTxt(r)}
     ${abertos.has(r.id)?`<div class="fimf">
@@ -469,33 +516,34 @@ function etapa(r){const s=stF(r),a=r.agenciaPagadora,v=nfQuem(),f=r.fat;
 const grupo=r=>{const e=etapa(r);return e.s==='concluido'?'concluido':e.fazer?'fazer':'aguardando'};
 const PASSOS=()=>['Instrução da agência',`NF com ${nfQuem()}`,'NF para a agência','Pagamento'];
 function emailTxt(r,tipo){const qt=matTxt(r).map(t=>'- '+t).join('\n'),dt=fmtD(r.fim||r.inicio),ms=mats(r).map(m=>MAT[m]).join(' / '),vl=r.fat?.valor?`\nValor: ${money(r.fat.valor)}`:'';
-  if(tipo==='vanessa')return `Assunto: Emissão de NF – Navio ${r.navio}
+  const osA=r.numero?` – OS ${osN(r)}`:'',osL=r.numero?`OS: ${osN(r)}\n`:'';
+  if(tipo==='vanessa')return `Assunto: Emissão de NF – Navio ${r.navio}${osA}
 
 Olá, ${nfQuem()},
 
 Por favor, emitir a nota fiscal referente à coleta abaixo:
-Navio: ${r.navio}
+${osL}Navio: ${r.navio}
 Porto: ${r.porto}
 Data da coleta: ${dt}
 ${qt}${vl}
 Faturar para: ${r.agenciaPagadora}
 ${r.fat?.instrucao?`\nInstrução de faturamento da agência:\n${r.fat.instrucao}\n`:''}
 Obrigado,`;
-  if(tipo==='nf')return `Assunto: Nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} – ${ms} – Navio ${r.navio}
+  if(tipo==='nf')return `Assunto: Nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} – ${ms} – Navio ${r.navio}${osA}
 
 Prezados, ${r.agenciaPagadora},
 
-Segue em anexo a nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} referente à coleta realizada no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
+Segue em anexo a nota fiscal${r.fat?.nf?' nº '+r.fat.nf:''} referente à coleta${r.numero?' OS '+osN(r):''} realizada no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
 ${qt}${vl}
 
 Ficamos à disposição.
 
 Atenciosamente,`;
-  return `Assunto: Instrução de faturamento – ${ms} – Navio ${r.navio}
+  return `Assunto: Instrução de faturamento – ${ms} – Navio ${r.navio}${osA}
 
 Prezados, ${r.agenciaPagadora},
 
-Realizamos a coleta no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
+Realizamos a coleta${r.numero?' (OS '+osN(r)+')':''} no navio ${r.navio}, no porto ${r.porto}, em ${dt}:
 ${qt}
 
 Por gentileza, nos enviem a instrução de faturamento (razão social, CNPJ e endereço) para emissão da nota fiscal.
@@ -510,7 +558,7 @@ function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r
   const L=fx.filter(r=>grupo(r)===finS).sort((a,b)=>finS==='concluido'?(b.fat.pagoEm||0)-(a.fat.pagoEm||0):(etapa(a).desde||a.inicio)-(etapa(b).desde||b.inicio));
   $('#fatList').innerHTML=L.length?L.map(r=>{const e=etapa(r),id=esc(r.id),d=dias(e.desde||r.inicio),f=r.fat;
     const age=e.s==='concluido'?'<span class="tag">Concluído</span>':`<span class="age ${e.fazer?(d>5?'late':d>2?'warn':''):''}">${d===0?'hoje':'há '+d+(d===1?' dia':' dias')}</span>`;
-    return `<article class="card"><div class="row1"><h3>${esc(r.navio)}</h3>${age}</div>
+    return `<article class="card"><div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div>${age}</div>
     <p class="meta">Faturar para <b>${esc(r.agenciaPagadora)}</b> · ${esc(r.porto)} · coleta ${fmtD(r.fim||r.inicio)}${r.status==='andamento'?' · <b>coleta em andamento</b>':''}</p>${chipsTxt(r)}
     <div class="steps">${PASSOS().map((t,i)=>`<div class="${i<e.p?'done':i===e.p?'cur':''}">${i<e.p?'✓ ':''}${esc(t)}</div>`).join('')}</div>
     <div class="prox${e.fazer?' go':''}">${esc(e.t)}</div>
@@ -551,21 +599,101 @@ $('#cxMes').addEventListener('change',e=>{cxMes=e.target.value;render()});
 /* ---------- histórico ---------- */
 function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='cancelada').length;
   for(const b of $$('#segH button')){b.setAttribute('aria-pressed',b.dataset.s===histS);b.textContent=b.dataset.s==='todas'?`Coletas (${R.coletas.length-nc})`:`Canceladas (${nc})`}
-  const L=R.coletas.filter(r=>(histS==='canceladas')===(r.status==='cancelada')).filter(r=>!q||[r.navio,r.porto,r.agencia,r.agenciaPagadora,r.motorista,...(r.ajudantes||[]),...(r.placas||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.inicio-a.inicio);
+  const L=R.coletas.filter(r=>(histS==='canceladas')===(r.status==='cancelada')).filter(r=>!q||[osN(r),'os '+osN(r),r.navio,r.porto,r.agencia,r.agenciaPagadora,r.motorista,...(r.ajudantes||[]),...(r.placas||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.inicio-a.inicio);
   $('#histList').innerHTML=L.length?L.slice(0,lim).map(r=>{const id=esc(r.id);
-    return `<details class="card hist" data-h="${id}"${histAb.has(r.id)?' open':''}><summary><div><b>${esc(r.navio)}</b><p class="meta">${fmtD(r.inicio)} · ${esc(r.porto)} · ${esc(matTxt(r).join(', '))}</p></div>
+    return `<details class="card hist" data-h="${id}"${histAb.has(r.id)?' open':''}><summary><div>${osTag(r)}<b>${esc(r.navio)}</b><p class="meta">${fmtD(r.inicio)} · ${esc(r.porto)} · ${esc(matTxt(r).join(', '))}</p></div>
     ${r.status==='cancelada'?'<span class="tag cancel">Cancelada</span>':r.status==='andamento'?'<span class="tag cash">Em andamento</span>':r.fat&&stF(r)==='concluido'?'<span class="tag">Concluído</span>':tagN(r)}</summary>
     <dl class="dl">${r.status==='cancelada'?`<dt>Cancelada em</dt><dd>${fmt(r.canceladaEm)}</dd><dt>Motivo</dt><dd><b>${esc(r.motivoCancel)}</b></dd>`:''}<dt>Início</dt><dd>${fmt(r.inicio)}</dd><dt>Término</dt><dd>${fmt(r.fim)}</dd><dt>Porto</dt><dd>${esc(r.porto)}</dd><dt>Agência</dt><dd>${esc(r.agencia)}</dd>
     <dt>Negociação</dt><dd>${esc(r.fat?'Faturado · '+FS[stF(r)]+' · paga '+r.agenciaPagadora:NEG[r.negociacao]||'—')}</dd>${r.fat?.nf?`<dt>NF</dt><dd>${esc(r.fat.nf)}${r.fat.valor?' · '+esc(money(r.fat.valor)):''}</dd>`:''}
     <dt>Motorista</dt><dd>${esc(r.motorista)}</dd><dt>Ajudantes</dt><dd>${esc((r.ajudantes||[]).join(', '))||'—'}</dd><dt>Placas</dt><dd>${esc((r.placas||[]).join(', '))||'—'}</dd>
     <dt>Material</dt><dd>${esc(matTxt(r).join(', '))}</dd>${r.obs||r.obsFim?`<dt>Observações</dt><dd>${esc([r.obs,r.obsFim].filter(Boolean).join(' / '))}</dd>`:''}</dl>
+    ${histAb.has(r.id)?`<div class="logbox"><h4>Registro</h4>${logHtml(r.id)}</div>`:''}
     <div class="acts">${r.status==='cancelada'?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button></div></details>`}).join('')
     +(L.length>lim?`<div class="acts"><button class="btn sec" data-a="mais">Mostrar mais (${L.length-lim})</button></div>`:'')
   :`<p class="vazio">${histS==='canceladas'?'Nenhuma coleta cancelada.':R.coletas.length?'Nenhuma coleta encontrada.':'Nenhuma coleta registrada ainda.'}</p>`}
 
+/* ---------- registro de ações ---------- */
+const logs={};let ultimas=null;
+const quemNome=e=>{if(!e)return 'Sistema';const p=equipe.find(x=>x.email===e);return p?.nome||e.split('@')[0]};
+const logLi=(l,comNavio)=>`<li><b>${esc(quemNome(l.por_email))}</b> · ${esc(l.acao)}${comNavio?` <span class="meta">· ${l.numero?'OS '+String(l.numero).padStart(4,'0')+' · ':''}${esc(l.navio||'')}</span>`:''}<br><span class="meta">${fmt(new Date(l.em).getTime())}</span></li>`;
+const logHtml=id=>!logs[id]?'<p class="meta">Carregando…</p>':logs[id].length?`<ul class="logl">${logs[id].map(l=>logLi(l,false)).join('')}</ul>`:'<p class="meta">Sem registros.</p>';
+async function carregaLog(id){if(!db)return;const {data,error}=await sb.from('col_log').select('acao,por_email,em,numero,navio').eq('coleta_id',id).order('em',{ascending:false}).limit(60);if(!error){logs[id]=data||[];render()}}
+async function carregaUltimas(){if(!db||!adm)return;const {data,error}=await sb.from('col_log').select('acao,por_email,em,numero,navio').order('em',{ascending:false}).limit(15);if(!error){ultimas=data||[];if(tab==='painel')render()}}
+
+/* ---------- painel e relatório (admin) ---------- */
+let pnMes=hoje().slice(0,7);
+const rel={de:hoje().slice(0,8)+'01',ate:hoje(),ag:'',mat:'',neg:'',sit:''};
+const SIT={andamento:'Em andamento',finalizada:'Finalizada',cancelada:'Cancelada'};
+const mesDe=t=>loc(t).slice(0,7);
+const barras=(pares,fmtV=v=>v)=>{if(!pares.length)return '<p class="meta">Sem dados no período.</p>';const mx=Math.max(...pares.map(p=>p[1]))||1;
+  return pares.map(([k,v])=>`<div class="row"><span title="${esc(k)}">${esc(k)}</span><span class="tr"><i style="width:${Math.max(3,v/mx*100)}%"></i></span><b>${esc(fmtV(v))}</b></div>`).join('')};
+const conta=(L,f)=>{const m={};for(const r of L){const k=f(r);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8)};
+function rPainel(){const ms=[...new Set([pnMes,hoje().slice(0,7),...R.coletas.map(r=>mesDe(r.inicio))])].sort().reverse();
+  $('#pnMes').innerHTML=ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}"${m===pnMes?' selected':''}>${new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');
+  const M=R.coletas.filter(r=>mesDe(r.inicio)===pnMes),V=M.filter(r=>r.status!=='cancelada');
+  const fin=M.filter(r=>r.status==='finalizada').length,and=M.filter(r=>r.status==='andamento').length,canc=M.length-V.length;
+  const neg=k=>V.filter(r=>r.negociacao===k).length;
+  const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada');
+  const abertos=fx.filter(r=>stF(r)!=='concluido'),aRec=abertos.reduce((s,r)=>s+(+r.fat.valor||0),0),semV=abertos.filter(r=>!r.fat.valor).length;
+  const recMes=fx.filter(r=>r.fat.pagoEm&&mesDe(r.fat.pagoEm)===pnMes).reduce((s,r)=>s+(+r.fat.valor||0),0);
+  const fazer=fx.filter(r=>grupo(r)==='fazer'),atras=fazer.filter(r=>dias(etapa(r).desde||r.inicio)>2);
+  const cxSaldo=dono?[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()].filter(e=>(e.moeda||'BRL')==='BRL').reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0):null;
+  $('#pnKpis').innerHTML=`<div><span>Coletas finalizadas</span><b>${fin}</b><small>${and} em andamento · ${canc} canceladas</small></div>
+    <div><span>Faturado · Free · In cash</span><b>${neg('faturado')} · ${neg('free')} · ${neg('cash')}</b><small>no mês</small></div>
+    <div><span>A receber (faturamento)</span><b>${money(aRec)}</b><small>${abertos.length} ${abertos.length===1?'navio':'navios'} em aberto${semV?` · ${semV} sem valor`:''}</small></div>
+    <div><span>Recebido no mês</span><b>${money(recMes)}</b><small>faturas pagas</small></div>
+    <div><span>Tarefas de faturamento</span><b>${fazer.length}</b><small>${atras.length} paradas há mais de 2 dias</small></div>
+    ${cxSaldo!=null?`<div><span>Saldo do caixa</span><b>${money(cxSaldo)}</b><small>controle interno</small></div>`:''}`;
+  $('#pnAtraso').innerHTML=atras.length?`<div class="aviso"><b>Faturamento parado:</b> ${atras.slice(0,5).map(r=>esc((r.numero?'OS '+osN(r)+' · ':'')+r.navio)+' ('+esc(FS[stF(r)])+')').join(', ')}${atras.length>5?'…':''} · <a href="#faturamento">abrir Faturamento</a></div>`:'';
+  const vol={};for(const r of V.filter(r=>r.status==='finalizada'))for(const m of mats(r)){const q=r.qtd?.[m];if(q&&q.q!==''&&q.q!=null){const k=`${MAT[m]} (${q.u||'m³'})`;vol[k]=(vol[k]||0)+(+q.q||0)}}
+  $('#pnMat').innerHTML=barras(Object.entries(vol).sort((a,b)=>b[1]-a[1]),v=>nfmt(Math.round(v*100)/100));
+  $('#pnAg').innerHTML=barras(conta(V,r=>r.agencia));
+  $('#pnMot').innerHTML=barras(conta(V,r=>r.motorista));
+  $('#pnLog').innerHTML=ultimas==null?'<li class="meta">Carregando…</li>':ultimas.length?ultimas.map(l=>logLi(l,true)).join(''):'<li class="meta">Nenhuma ação registrada ainda.</li>';
+  // relatório
+  const ags=uniq(R.coletas.map(r=>r.agencia));
+  $('#rAg').innerHTML=`<option value="">Todas</option>`+ags.map(a=>`<option${a===rel.ag?' selected':''}>${esc(a)}</option>`).join('');
+  $('#rDe').value=rel.de;$('#rAte').value=rel.ate;$('#rMat').value=rel.mat;$('#rNeg').value=rel.neg;$('#rSit').value=rel.sit;
+  const L=relFiltra();const fat=L.filter(r=>r.fat).reduce((s,r)=>s+(+r.fat.valor||0),0);
+  $('#rRes').textContent=`${L.length} ${L.length===1?'coleta':'coletas'} no filtro${fat?` · faturamento lançado ${money(fat)}`:''}`}
+function relFiltra(){const de=rel.de?new Date(rel.de+'T00:00').getTime():0,ate=rel.ate?new Date(rel.ate+'T23:59:59').getTime():Infinity;
+  return R.coletas.filter(r=>r.inicio>=de&&r.inicio<=ate&&(!rel.ag||r.agencia===rel.ag)&&(!rel.mat||mats(r).includes(rel.mat))&&(!rel.neg||r.negociacao===rel.neg)&&(!rel.sit||r.status===rel.sit)).sort((a,b)=>a.inicio-b.inicio)}
+const carregaXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='xlsx.mini.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+async function exportar(){const L=relFiltra();if(!L.length){msg('Nenhuma coleta no filtro.',true);return}
+  try{await carregaXLSX()}catch(e){msg('Não foi possível carregar o gerador de Excel. Verifique a internet.',true);return}
+  const dh=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
+  const linhas=L.map(r=>{const m=mats(r),q=m.length===1?r.qtd?.[m[0]]:null;const o={
+    'OS':r.numero?osN(r):'','Início':dh(r.inicio),'Término':dh(r.fim),'Navio':r.navio||'','Porto':r.porto||'','Agência':r.agencia||'',
+    'Material':m.map(x=>MAT[x]).join(', '),'Quantidade':q&&q.q!==''&&q.q!=null?+q.q:(m.length>1?matTxt(r).join(', '):''),'Unidade':q?.u||'',
+    'Negociação':NEG[r.negociacao]||'','Agência que paga':r.agenciaPagadora||'','Situação':SIT[r.status]||r.status||'',
+    'Etapa do faturamento':r.fat?FS[stF(r)]:'','NF':r.fat?.nf||'','Valor faturado (R$)':r.fat?.valor!==''&&r.fat?.valor!=null?+r.fat.valor:'','Pago em':r.fat?.pagoEm?dh(r.fat.pagoEm):''};
+    if(dono){o['Valor in cash']=r.cashValor!==''&&r.cashValor!=null?+r.cashValor:'';o['Moeda in cash']=r.negociacao==='cash'?(r.cashMoeda==='USD'?'US$':'R$'):''}
+    Object.assign(o,{'Motorista':r.motorista||'','Ajudantes':(r.ajudantes||[]).join(', '),'Placas':(r.placas||[]).join(', '),'Motivo do cancelamento':r.motivoCancel||'','Observações':[r.obs,r.obsFim].filter(Boolean).join(' / ')});return o});
+  const ws=XLSX.utils.json_to_sheet(linhas);ws['!cols']=Object.keys(linhas[0]).map(k=>({wch:Math.min(40,Math.max(k.length+2,...linhas.map(l=>String(l[k]??'').length+1)))}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Coletas');XLSX.writeFile(wb,`coletas_${rel.de||'inicio'}_a_${rel.ate||'hoje'}.xlsx`);msg('Planilha baixada.')}
+
+/* ---------- notificações no celular ---------- */
+const pushOk='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pushOn=false;
+const b64u=t=>{const pd='='.repeat((4-t.length%4)%4);const bin=atob((t+pd).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(bin,c=>c.charCodeAt(0))};
+async function confereSub(){if(!pushOk)return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();pushOn=!!sub;
+  if(sub){const j=sub.toJSON();await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth})}render()}catch(e){}}
+async function alternaPush(){try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(sub){await sb.from('col_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();pushOn=false;render();msg('Notificações desativadas neste aparelho.');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){msg('O navegador bloqueou as notificações. Libere nas configurações do site.',true);return}
+  const r=await fetch(SB_URL+'/functions/v1/coletas-push');const {publicKey}=await r.json();
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)});
+  const j=sub.toJSON();const {error}=await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth});
+  if(error){msg('Não foi possível ativar: '+error.message,true);return}pushOn=true;render();msg('Notificações ativadas neste aparelho.')}
+  catch(e){msg('Não foi possível ativar as notificações neste aparelho.',true)}}
+const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">Aviso no celular quando surgir uma tarefa de faturamento e, todo dia às 9h, quando houver pagamento para checar.</p>
+  ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
+  :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
+
 /* ---------- cadastros ---------- */
 const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['placa','Placas','Ex.: ABC1D23'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
-function rCad(){$('#cadList').innerHTML=(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
+function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
     const nm=p=>`<b style="overflow-wrap:anywhere;flex:1 1 180px">${esc(p.nome||p.email||'(sem e-mail)')}${p.email===meEmail?' (você)':''}${p.nome?`<br><span class="meta" style="font-weight:400">${esc(p.email)}</span>`:''}</b>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
@@ -591,13 +719,14 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
   $('#c-fat').textContent=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
   $('#c-cx').textContent=dono?pendCx().length||'':'';
-  $('#t-caixa').hidden=!dono;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
-  if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='cadastros')rCad();
+  $('#t-caixa').hidden=!dono;$('#t-painel').hidden=!adm;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
+  if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset?.c;if(t.dataset?.k)draft[t.dataset.k]=t.value;if(!c)return;const r=R.coletas.find(x=>x.id===t.dataset.id);if(!r)return;
   const v=c==='valor'?num(t.value):t.value.trim();delete draft[t.dataset.k];if((r.fat?.[c]??'')===v)return;grava('coletas',{...r,fat:{...r.fat,[c]:v}})});
-document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(h){e.target.open?histAb.add(h):histAb.delete(h)}},true);
+document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(!h)return;const was=histAb.has(h);
+  if(e.target.open){histAb.add(h);if(!was){if(!logs[h])carregaLog(h);else render()}}else if(was){histAb.delete(h);render()}},true);
 function dois(key,fn){if(delKey===key){delKey=null;fn()}else{delKey=key;render();setTimeout(()=>{if(delKey===key){delKey=null;render()}},5000)}}
 document.addEventListener('click',async e=>{
   if(openPick&&!e.target.closest('#motBox,#ajBox,#plBox')){openPick=null;rChips()}
@@ -611,6 +740,8 @@ document.addEventListener('click',async e=>{
   if(a==='fechar'){abertos.delete(id);render();return}
   if(a==='editar'){editar(id);return}
   if(a==='mais'){lim+=60;render();return}
+  if(a==='push'){alternaPush();return}
+  if(a==='exportar'){exportar();return}
   if(a==='eqst'){const em=b.dataset.e,st=b.dataset.s;const {error}=await sb.from('equipe').update({status:st}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();msg(st==='ativo'?'Acesso liberado.':'Pedido recusado.');return}
   if(a==='eqtg'){const em=b.dataset.e,c=b.dataset.c,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({[c]:!p[c]}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
   if(a==='eqbloq'){const em=b.dataset.e;dois('eq:'+em,async()=>{const {error}=await sb.from('equipe').update({status:'bloqueado',admin:false,caixa:false}).eq('email',em);if(error){msg('Não foi possível bloquear.',true);return}await carregaEquipe();msg('Acesso bloqueado.')});return}
@@ -647,11 +778,13 @@ document.addEventListener('click',async e=>{
   if(a==='voltaEtapa'){const p=ANT[stF(r)];if(p){mailId=null;grava('coletas',f({status:p}));msg('Voltou uma etapa.')}return}
   if(a==='excluir')dois('co:'+id,()=>{histAb.delete(id);apaga('coletas',id);msg('Coleta excluída.')})});
 $('#segF').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){finS=s;mailId=null;render()}});
+$('#pnMes').addEventListener('change',e=>{pnMes=e.target.value;render()});
+for(const el of document.querySelectorAll('[data-r]'))el.addEventListener('change',e=>{rel[e.target.dataset.r]=e.target.value;render()});
 $('#segH').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){histS=s;lim=60;render()}});
 $('#busca').addEventListener('input',e=>{busca=e.target.value;lim=60;render()});
 
-const views=['nova','andamento','faturamento','caixa','historico','cadastros'];
-function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono))h='nova';tab=h;
+const views=['nova','andamento','faturamento','caixa','historico','painel','cadastros'];
+function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h='nova';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
   for(const v of views){$('#v-'+v).hidden=v!==tab;$('#t-'+v).setAttribute('aria-current',v===tab?'page':'false')}render()}
 addEventListener('hashchange',rota);
 $('#cxData').value=hoje();
@@ -696,10 +829,11 @@ async function iniciar(session){if(!valida(session)){tela('aLogin');return}const
   db=sb;tela('app');
   if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];merge()}
   rota();status();if(iniciado)return;iniciado=true;
-  await carregaTudo();carregaEquipe();
+  await carregaTudo();carregaEquipe();confereSub();
   canal=sb.channel('coletas-app');
   for(const c of dono?COLS:['coletas','cad'])canal.on('postgres_changes',{event:'*',schema:'public',table:TAB[c]},p=>{
-    if(p.eventType==='DELETE'){remote[c]=remote[c].filter(r=>r.id!==p.old?.id)}else if(p.new){const r={...p.new.dados,id:p.new.id};remote[c]=remote[c].filter(x=>x.id!==r.id).concat([r])}merge()});
+    if(p.eventType==='DELETE'){remote[c]=remote[c].filter(r=>r.id!==p.old?.id)}else if(p.new){const r={...p.new.dados,id:p.new.id};remote[c]=remote[c].filter(x=>x.id!==r.id).concat([r])}merge();
+    const cid=p.new?.id||p.old?.id;if(c==='coletas'){if(cid&&histAb.has(cid))setTimeout(()=>carregaLog(cid),600);if(tab==='painel')setTimeout(carregaUltimas,600)}});
   canal.subscribe(st=>{if(st==='SUBSCRIBED'){ligado=true;status()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){status()}});
   setInterval(envia,30000);
   addEventListener('online',()=>{carregaTudo()});addEventListener('offline',status);

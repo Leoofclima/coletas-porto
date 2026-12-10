@@ -11,6 +11,10 @@ Site: https://leoofclima.github.io/coletas-porto/
   - `equipe`: pedidos de acesso e permissões (`status` pendente/ativo/bloqueado, `caixa`, `admin`).
   - `coletas`, `cadastros`: visíveis e editáveis por quem está com status ativo.
   - `caixa`: só quem tem permissão de Caixa ou é Admin.
+  - `col_log`: registro automático de quem fez cada ação nas coletas (gatilho no banco).
+  - `col_push`: celulares inscritos para receber notificações.
+- Número da OS: sequência `col_os_seq`, atribuída pelo banco ao salvar a coleta.
+- Notificações: Edge Function `coletas-push` (Web Push). O banco chama a função quando surge tarefa de faturamento e, todo dia às 9h (pg_cron), para lembrar os pagamentos a checar.
 - O acesso é controlado por Row Level Security no Supabase. A chave que está no `index.html` é a chave publicável, feita para ficar no navegador.
 
 ## Liberar alguém na equipe
@@ -23,4 +27,5 @@ Site: https://leoofclima.github.io/coletas-porto/
 
 - `index.html`: o app inteiro
 - `supabase.min.js`: biblioteca do Supabase (v2.119.2)
+- `xlsx.mini.min.js`: SheetJS 0.18.5, usado para gerar o relatório em Excel
 - `sw.js`, `manifest.json`, `icon-*.png`: instalação no celular e uso sem internet
