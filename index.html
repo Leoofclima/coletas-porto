@@ -95,6 +95,7 @@ body:not(.fora) #auth{display:none}
       <div class="f" id="nomeBox" hidden><label for="aNome">Seu nome</label><input id="aNome" autocomplete="name"></div>
       <div class="f"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" inputmode="email"></div>
       <div class="f"><label for="aSenha">Senha</label><input type="password" id="aSenha" autocomplete="current-password"></div>
+      <label class="chk" style="margin:-4px 0 6px"><input type="checkbox" id="aLembrar" checked> Manter conectado neste aparelho</label>
       <p id="authMsg" role="status"></p>
       <div class="pilha"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeira vez? Criar conta</button></div>
       <div style="text-align:center;margin-top:8px;display:flex;justify-content:center;gap:18px"><button type="button" class="lnk" id="bEsqueci">Esqueci a senha</button><button type="button" class="lnk" id="bVoltaLogin" hidden>Já tenho conta</button></div>
@@ -662,7 +663,15 @@ setInterval(()=>{if(tab==='andamento'&&!abertos.size)render()},60000);
 const SB_URL='https://vglmemknriwynhezzkhk.supabase.co',SB_KEY='sb_publishable_AesO5DCG1p7WtQK9dNqKsw__2KZgnte';
 const TAB={coletas:'coletas',cad:'cadastros',caixa:'caixa'};
 // storageKey próprio: os outros sites em leoofclima.github.io usam o mesmo projeto e não podem compartilhar a sessão com este app
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'coletas-porto-auth',persistSession:true,autoRefreshToken:true}});
+// "Manter conectado": marcado guarda o login no aparelho; desmarcado só até fechar o navegador/app
+const lembrar=()=>{try{return localStorage.getItem('coletas.lembrar')!=='0'}catch(e){return true}};
+const guardaLogin={
+  getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{if(lembrar()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'coletas-porto-auth',storage:guardaLogin,persistSession:true,autoRefreshToken:true}});
+const marcaLembrar=()=>{try{localStorage.setItem('coletas.lembrar',$('#aLembrar').checked?'1':'0')}catch(e){}};
+$('#aLembrar').checked=lembrar();
 const valida=s=>s&&s.user&&!s.user.is_anonymous&&/@/.test(s.user.email||'')?s:null;
 let meEmail='',equipe=[],canal=null,iniciado=false;
 const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
@@ -696,14 +705,14 @@ async function iniciar(session){if(!valida(session)){tela('aLogin');return}const
   addEventListener('online',()=>{carregaTudo()});addEventListener('offline',status);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregaTudo()})}
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
-  if(!em||!pw){aMsg('Preencha e-mail e senha.');return}aMsg('Entrando…',true);
+  if(!em||!pw){aMsg('Preencha e-mail e senha.');return}aMsg('Entrando…',true);marcaLembrar();
   const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
   if(error){aMsg(/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e depois entre.':/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message);return}
   iniciar(data.session)});
 $('#bCriar').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value,nome=$('#aNome').value.trim();
   if($('#nomeBox').hidden){$('#nomeBox').hidden=false;$('#bVoltaLogin').hidden=false;$('#bCriar').textContent='Criar minha conta';$('#bEntrar').hidden=true;$('#aTit').textContent='Criar conta';$('#aSenha').autocomplete='new-password';aMsg('Preencha seu nome, e-mail e uma senha.',true);$('#aNome').focus();return}
   if(!nome){aMsg('Digite seu nome.');return}
-  if(!em){aMsg('Digite seu e-mail.');return}if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);
+  if(!em){aMsg('Digite seu e-mail.');return}if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);marcaLembrar();
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0],data:{nome}}});
   if(error){aMsg(/registered|exists/i.test(error.message)?'Esse e-mail já tem conta. Use Entrar ou Esqueci a senha.':'Não foi possível criar: '+error.message);return}
   if(data.session)iniciar(data.session);else aMsg('Conta criada. Enviamos um link de confirmação para seu e-mail: abra o link e depois entre aqui.',true)});
