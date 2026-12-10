@@ -60,7 +60,8 @@ body:not(.fora) #auth{display:none}
 #auth{max-width:440px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 #auth h2{font-size:30px;margin-bottom:6px}
 #auth .card{padding:20px}
-#authMsg{min-height:22px;font-weight:600;margin:4px 0 12px}
+.pilha{display:grid;gap:10px}.pilha .btn{width:100%;padding:10px 16px;line-height:1.2}
+#authMsg{font-weight:600;margin:4px 0 14px}#authMsg:empty{margin:0 0 4px}
 #authMsg.err{color:var(--red)}#authMsg.ok{color:var(--g)}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:40px;cursor:pointer;padding:0}
 #st .quem{margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
@@ -94,7 +95,7 @@ body:not(.fora) #auth{display:none}
       <div class="f"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" inputmode="email"></div>
       <div class="f"><label for="aSenha">Senha</label><input type="password" id="aSenha" autocomplete="current-password"></div>
       <p id="authMsg" role="status"></p>
-      <div class="acts" style="flex-direction:column"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeiro acesso: criar minha senha</button></div>
+      <div class="pilha"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeiro acesso: criar senha</button></div>
       <div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="bEsqueci">Esqueci a senha</button></div>
     </form>
   </div>
