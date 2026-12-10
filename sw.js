@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir mesmo sem internet no cais.
-const CACHE = 'coletas-v2';
+const CACHE = 'coletas-v3';
 const ARQS = ['./', './index.html', './supabase.min.js', './manifest.json', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS)).then(() => self.skipWaiting()));

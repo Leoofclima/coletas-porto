@@ -565,7 +565,7 @@ function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='
 /* ---------- cadastros ---------- */
 const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['placa','Placas','Ex.: ABC1D23'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
 function rCad(){$('#cadList').innerHTML=(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
-    const nm=p=>`<b style="overflow-wrap:anywhere;flex:1 1 180px">${esc(p.nome||p.email)}${p.email===meEmail?' (você)':''}${p.nome?`<br><span class="meta" style="font-weight:400">${esc(p.email)}</span>`:''}</b>`;
+    const nm=p=>`<b style="overflow-wrap:anywhere;flex:1 1 180px">${esc(p.nome||p.email||'(sem e-mail)')}${p.email===meEmail?' (você)':''}${p.nome?`<br><span class="meta" style="font-weight:400">${esc(p.email)}</span>`:''}</b>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
     <p class="meta" style="margin:-4px 0 10px">Quem cria uma conta no site aparece aqui. Libere quem é da equipe.</p>
@@ -661,7 +661,9 @@ setInterval(()=>{if(tab==='andamento'&&!abertos.size)render()},60000);
 /* ---------- Supabase: login e dados ---------- */
 const SB_URL='https://vglmemknriwynhezzkhk.supabase.co',SB_KEY='sb_publishable_AesO5DCG1p7WtQK9dNqKsw__2KZgnte';
 const TAB={coletas:'coletas',cad:'cadastros',caixa:'caixa'};
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+// storageKey próprio: os outros sites em leoofclima.github.io usam o mesmo projeto e não podem compartilhar a sessão com este app
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'coletas-porto-auth',persistSession:true,autoRefreshToken:true}});
+const valida=s=>s&&s.user&&!s.user.is_anonymous&&/@/.test(s.user.email||'')?s:null;
 let meEmail='',equipe=[],canal=null,iniciado=false;
 const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
 const aMsg=(t,ok)=>{const m=$('#authMsg');m.textContent=t;m.className=ok?'ok':'err'};
@@ -669,7 +671,7 @@ async function carregaEquipe(){if(!adm)return;const {data,error}=await sb.from('
 async function carregaTudo(){let ok=true;
   for(const c of dono?COLS:['coletas','cad']){const {data,error}=await sb.from(TAB[c]).select('id,dados');if(error){ok=false;continue}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))}
   ligado=ok;merge();envia();carregaEquipe()}
-async function iniciar(session){const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
+async function iniciar(session){if(!valida(session)){tela('aLogin');return}const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
   $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
   let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
@@ -714,10 +716,10 @@ $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#
   const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
 const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro')}catch(e){}location.replace(location.href.split('#')[0])};
 $('#sair').addEventListener('click',sair);$('#bSair2').addEventListener('click',sair);
-$('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
+$('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(valida(session))iniciar(session);else tela('aLogin')});
 let recup=/type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recup=true;tela('aNova')}else if(ev==='SIGNED_OUT'){tela('aLogin')}});
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(recup){tela('aNova');return}if(session)iniciar(session);else tela('aLogin')})();
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(recup){tela('aNova');return}if(valida(session))iniciar(session);else tela('aLogin')})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
