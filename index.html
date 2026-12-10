@@ -235,7 +235,10 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .age.late{background:var(--red);color:#fff}
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .frow label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.mail{width:100%;min-height:220px;font-size:14px;margin-top:12px}
+.mail{width:100%;min-height:220px;font-size:14px}
+.comp{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.comp .f{margin-bottom:12px}
+input[type=file]{padding:10px;min-height:auto}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 10px}
 .steps div{font-size:12.5px;font-weight:600;color:var(--mut);border-top:5px solid var(--line);padding-top:6px;line-height:1.2}
 .steps .done{border-color:var(--g);color:var(--g)}
@@ -355,6 +358,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .it b{flex:1 1 140px;font-weight:600}
 .op{min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
 .op.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.it .mini{flex:2 1 220px;min-height:42px;font-size:15px}
 .x{min-height:40px;min-width:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);cursor:pointer;font-weight:700}
 </style>
 <section class="view" id="v-cadastros" hidden>
@@ -549,6 +553,36 @@ ${qt}
 Por gentileza, nos enviem a instrução de faturamento (razão social, CNPJ e endereço) para emissão da nota fiscal.
 
 Atenciosamente,`}
+/* ---------- envio de e-mail ---------- */
+const anexos={};let enviandoId=null;
+const cfgE=()=>cfgDoc();
+const emailAg=nome=>(R.cad.find(c=>c.tipo==='agencia'&&c.nome===nome)||{}).email||'';
+const paraPadrao=(r,tipo)=>tipo==='vanessa'?(cfgE().nfEmail||''):emailAg(r.agenciaPagadora||r.agencia);
+const partes=(r,tipo)=>{const [l1,...rest]=emailTxt(r,tipo).split('\n');return {assunto:l1.replace(/^Assunto:\s*/,''),texto:rest.join('\n').replace(/^\s+/,'')}};
+function compositor(r,e){const id=esc(r.id),pt=partes(r,e.mail),para=val('mp:'+r.id,paraPadrao(r,e.mail)),env=enviandoId===r.id;
+  const quem=e.mail==='vanessa'?nfQuem():r.agenciaPagadora;
+  return `<div class="comp"><div class="f"><label>Para</label><input type="email" multiple data-k="mp:${id}" value="${esc(para)}" placeholder="e-mail de ${esc(quem)}">${para?'':`<small class="meta">Sem e-mail cadastrado para ${esc(quem)}. <a href="#cadastros">Cadastrar</a> ou digite aqui.</small>`}</div>
+    <div class="f"><label>Cópia (CC)</label><input type="email" multiple data-k="mcc:${id}" value="${esc(val('mcc:'+r.id,cfgE().ccPadrao||''))}" placeholder="opcional"></div>
+    <div class="f"><label>Assunto</label><input data-k="ms:${id}" value="${esc(val('ms:'+r.id,pt.assunto))}"></div>
+    <div class="f"><label>Mensagem</label><textarea class="mail" data-k="mt:${id}">${esc(val('mt:'+r.id,pt.texto))}</textarea></div>
+    <div class="f"><label for="anx-${id}">Anexos${e.mail==='nf'?' (PDF da NF)':''}</label><input type="file" id="anx-${id}" data-anx="${id}" multiple accept="application/pdf,image/*">
+    ${(anexos[r.id]||[]).length?`<small class="meta">${anexos[r.id].map(f=>esc(f.name)).join(', ')}</small>`:''}</div>
+    <div class="acts"><button class="btn" data-a="enviarMail" data-id="${id}"${env?' disabled':''}>${env?'Enviando…':'Enviar e-mail'}</button><button class="btn sec sm" data-a="copiar" data-id="${id}">Copiar texto</button></div>
+    <p class="meta" style="margin:8px 0 0">Sai do e-mail da equipe. Depois de enviado, a etapa avança sozinha.</p></div>`}
+async function enviaMail(r){const id=r.id,e=etapa(r);if(!e.mail||enviandoId)return;const pt=partes(r,e.mail);
+  const para=String(val('mp:'+id,paraPadrao(r,e.mail))).trim(),cc=String(val('mcc:'+id,cfgE().ccPadrao||'')).trim(),assunto=String(val('ms:'+id,pt.assunto)).trim(),texto=String(val('mt:'+id,pt.texto));
+  if(!para){msg('Informe o e-mail do destinatário.',true);return}if(!assunto||!texto.trim()){msg('Assunto e mensagem não podem ficar vazios.',true);return}
+  if(navigator.onLine===false){msg('Sem internet agora. Envie quando tiver sinal.',true);return}
+  const fs=anexos[id]||[];if(fs.reduce((t,f)=>t+f.size,0)>8*1024*1024){msg('Anexos muito grandes (máximo 8 MB no total).',true);return}
+  enviandoId=id;render();
+  try{const anx=await Promise.all(fs.map(f=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok({nome:f.name,base64:String(fr.result).split(',')[1]});fr.onerror=no;fr.readAsDataURL(f)})));
+    const {data,error}=await sb.functions.invoke('coletas-email',{body:{para,cc,assunto,texto,anexos:anx,coleta_id:id}});
+    if(error||!data?.enviado){let det=data?.erro||'';try{if(!det&&error?.context?.json)det=(await error.context.json()).erro}catch(_){}throw new Error(det||error?.message||'falha no envio')}
+    for(const k of ['mp','mcc','ms','mt'])delete draft[k+':'+id];delete anexos[id];mailId=null;enviandoId=null;
+    const at=R.coletas.find(x=>x.id===id)||r,[,to,st]=e.acts[0];grava('coletas',{...at,fat:{...at.fat,status:to,[st]:Date.now()}});
+    msg('E-mail enviado para '+para+'. Etapa concluída.');setTimeout(()=>carregaLog(id),1500)}
+  catch(err){enviandoId=null;render();msg('Não foi possível enviar: '+(err?.message||err),true)}}
+
 function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada');
   $('#fatLead').textContent=`Navios faturados, etapa por etapa até o pagamento. Responsável: ${resp()}.`;
   const atraso=fx.filter(r=>{const e=etapa(r);return e.fazer&&dias(e.desde||r.inicio)>2}).length;
@@ -566,8 +600,8 @@ function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r
     ${e.p>=1||e.s==='aguardaInstrucao'?`<div class="f" style="margin:12px 0 0"><label style="font-size:14px">Instrução de faturamento recebida</label><textarea data-k="i:${id}" data-c="instrucao" data-id="${id}" placeholder="Razão social, CNPJ, endereço…">${esc(val('i:'+r.id,f.instrucao))}</textarea></div>`:''}
     ${e.p>=1?`<div class="frow"><label>Valor (R$)<input inputmode="decimal" data-k="v:${id}" data-c="valor" data-id="${id}" value="${esc(val('v:'+r.id,nfmt(f.valor)))}" placeholder="0,00"></label>
     <label>Nº da NF<input data-k="n:${id}" data-c="nf" data-id="${id}" value="${esc(val('n:'+r.id,f.nf))}"></label></div>`:''}
-    <div class="acts" style="margin-top:12px">${e.mail?`<button class="btn sm" data-a="mail" data-id="${id}">Ver e copiar e-mail</button>`:''}${e.acts.map(([t,to,st],k)=>`<button class="btn ${e.mail||k?'sec ':''}sm" data-a="etapa" data-id="${id}" data-to="${to}" data-st="${st}">${esc(t)}</button>`).join('')}</div>
-    ${mailId===r.id&&e.mail?`<textarea class="mail" readonly aria-label="Texto do e-mail">${esc(emailTxt(r,e.mail))}</textarea><div class="acts"><button class="btn sm" data-a="copiar" data-id="${id}">Copiar texto</button></div>`:''}
+    <div class="acts" style="margin-top:12px">${e.mail?`<button class="btn ${mailId===r.id?'sec ':''}sm" data-a="mail" data-id="${id}">${mailId===r.id?'Fechar e-mail':'Enviar e-mail'}</button>`:''}${e.acts.map(([t,to,st],k)=>`<button class="btn ${e.mail||k?'sec ':''}sm" data-a="etapa" data-id="${id}" data-to="${to}" data-st="${st}">${esc(t)}</button>`).join('')}</div>
+    ${mailId===r.id&&e.mail?compositor(r,e):''}
     ${ANT[e.s]?`<div style="margin-top:8px"><button class="lnk" data-a="voltaEtapa" data-id="${id}">Voltar uma etapa</button></div>`:''}</article>`}).join('')
   :`<p class="vazio">${finS==='fazer'?'Nenhuma tarefa agora. Coletas marcadas como Faturado entram aqui assim que são iniciadas.':finS==='aguardando'?'Nada aguardando resposta.':'Nenhum navio concluído ainda.'}</p>`}
 
@@ -705,12 +739,16 @@ function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.
     ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='placa'?'<p class="meta" style="margin:-4px 0 10px">Marque em quais operações cada veículo trabalha. Sem marcação, aparece em todas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${t==='placa'?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
-  ${L.map(c=>{const id=esc(c.id);return `<div class="it"><b>${esc(c.nome)}</b>${t==='placa'?Object.keys(MAT).map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
+  ${L.map(c=>{const id=esc(c.id);return `<div class="it"><b>${esc(c.nome)}</b>${t==='agencia'?`<input class="mini" type="email" multiple data-k="ae:${id}" data-ae="${id}" value="${esc(val('ae:'+c.id,c.email||''))}" placeholder="e-mail(s) para faturamento" aria-label="E-mail da agência ${esc(c.nome)}">`:''}${t==='placa'?Object.keys(MAT).map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
     <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">${delKey==='cad:'+c.id?'Remover?':'×'}</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
   +`<div class="card cad"><h3>Responsável pelo faturamento</h3><p class="meta" style="margin:-4px 0 10px">Quem cuida das tarefas na aba Faturamento.</p>
   <div class="add"><input data-k="resp" value="${esc(val('resp',resp()))}" aria-label="Responsável"><button class="btn sm" data-a="resp">Salvar</button></div>
-  <h3 style="margin-top:14px">Quem emite a NF</h3><p class="meta" style="margin:-4px 0 10px">Nome usado no e-mail pedindo o faturamento da NF.</p>
-  <div class="add"><input data-k="nfq" value="${esc(val('nfq',nfQuem()))}" aria-label="Quem emite a NF"><button class="btn sm" data-a="nfq">Salvar</button></div></div>`}
+  <h3 style="margin-top:14px">Quem emite a NF</h3><p class="meta" style="margin:-4px 0 10px">Nome e e-mail usados no pedido de faturamento da NF.</p>
+  <div class="add"><input data-k="nfq" value="${esc(val('nfq',nfQuem()))}" aria-label="Quem emite a NF"><button class="btn sm" data-a="nfq">Salvar</button></div>
+  <div class="add"><input type="email" data-k="nfe" value="${esc(val('nfe',cfgDoc().nfEmail||''))}" placeholder="e-mail de quem emite a NF" aria-label="E-mail de quem emite a NF"><button class="btn sm" data-a="cfgset" data-c="nfEmail" data-k2="nfe">Salvar</button></div>
+  <h3 style="margin-top:14px">E-mails do app</h3><p class="meta" style="margin:-4px 0 10px">Nome que aparece como remetente e quem recebe cópia de todos os e-mails enviados.</p>
+  <div class="add"><input data-k="rnome" value="${esc(val('rnome',cfgDoc().remetenteNome||''))}" placeholder="Ex.: Faturamento – sua empresa" aria-label="Nome do remetente"><button class="btn sm" data-a="cfgset" data-c="remetenteNome" data-k2="rnome">Salvar</button></div>
+  <div class="add"><input type="email" multiple data-k="ccp" value="${esc(val('ccp',cfgDoc().ccPadrao||''))}" placeholder="Cópia (CC) padrão, opcional" aria-label="Cópia padrão"><button class="btn sm" data-a="cfgset" data-c="ccPadrao" data-k2="ccp">Salvar</button></div></div>`}
 
 /* ---------- render e eventos ---------- */
 function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selectionStart;
@@ -725,6 +763,8 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset?.c;if(t.dataset?.k)draft[t.dataset.k]=t.value;if(!c)return;const r=R.coletas.find(x=>x.id===t.dataset.id);if(!r)return;
   const v=c==='valor'?num(t.value):t.value.trim();delete draft[t.dataset.k];if((r.fat?.[c]??'')===v)return;grava('coletas',{...r,fat:{...r.fat,[c]:v}})});
+document.addEventListener('change',e=>{const ae=e.target.dataset?.ae;if(ae){const x=R.cad.find(z=>z.id===ae);const v=e.target.value.trim();delete draft['ae:'+ae];if(x&&(x.email||'')!==v){grava('cad',{...x,email:v});msg('E-mail da agência salvo.')}return}
+  const k=e.target.dataset?.anx;if(k){anexos[k]=[...(e.target.files||[])];render()}});
 document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(!h)return;const was=histAb.has(h);
   if(e.target.open){histAb.add(h);if(!was){if(!logs[h])carregaLog(h);else render()}}else if(was){histAb.delete(h);render()}},true);
 function dois(key,fn){if(delKey===key){delKey=null;fn()}else{delKey=key;render();setTimeout(()=>{if(delKey===key){delKey=null;render()}},5000)}}
@@ -749,6 +789,7 @@ document.addEventListener('click',async e=>{
     const nome=t==='placa'?n.toUpperCase().replace(/\s+/g,''):n;if(cadL(t).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){msg('Já está cadastrado.',true);return}
     delete draft['add:'+t];grava('cad',{id:t+'_'+novoId(),tipo:t,nome,ops:[]});return}
   if(a==='resp'){const n=String(val('resp',resp())).trim()||'Iuri';delete draft.resp;grava('cad',{...cfgDoc(),respFat:n});msg('Responsável salvo.');return}
+  if(a==='cfgset'){const c=b.dataset.c,k2=b.dataset.k2,v=String(val(k2,cfgDoc()[c]||'')).trim();delete draft[k2];grava('cad',{...cfgDoc(),[c]:v});msg('Salvo.');return}
   if(a==='nfq'){const n=String(val('nfq',nfQuem())).trim()||'Vanessa';delete draft.nfq;grava('cad',{...cfgDoc(),nfQuem:n});msg('Nome salvo.');return}
   if(a==='op'){const x=R.cad.find(z=>z.id===id);if(!x)return;const o=x.ops||[],m=b.dataset.m;grava('cad',{...x,ops:o.includes(m)?o.filter(z=>z!==m):[...o,m]});return}
   if(a==='delcad'){dois('cad:'+id,()=>apaga('cad',id));return}
@@ -768,7 +809,8 @@ document.addEventListener('click',async e=>{
     grava('coletas',{...r,cashValor:v,cashMoeda:val('pm:'+id,'BRL'),cashLancado:true});
     delete draft['pv:'+id];delete draft['pm:'+id];msg('Valor lançado no caixa.');return}
   if(a==='mail'){mailId=mailId===id?null:id;render();return}
-  if(a==='copiar'){try{await navigator.clipboard.writeText(emailTxt(r,etapa(r).mail));msg('E-mail copiado. Cole no seu e-mail.')}catch(err){const t=b.closest('article').querySelector('.mail');t?.select();msg('Selecione o texto e copie.')}return}
+  if(a==='enviarMail'){enviaMail(r);return}
+  if(a==='copiar'){const tp=etapa(r).mail,pt=partes(r,tp),txt='Assunto: '+val('ms:'+id,pt.assunto)+'\n\n'+val('mt:'+id,pt.texto);try{await navigator.clipboard.writeText(txt);msg('E-mail copiado. Cole no seu e-mail.')}catch(err){const t=b.closest('article').querySelector('.mail');t?.select();msg('Selecione o texto e copie.')}return}
   const f=s=>({...r,fat:{...r.fat,...s}});
   if(a==='etapa'){const to=b.dataset.to,st=b.dataset.st,cur=stF(r);mailId=null;
     if(to==='adiar'){grava('coletas',f({proximaChecagem:Date.now()+7*864e5}));msg('Vou lembrar de checar de novo em 7 dias.');return}
