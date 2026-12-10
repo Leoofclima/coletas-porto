@@ -84,19 +84,20 @@ body:not(.fora) #auth{display:none}
   <a href="#faturamento" id="t-faturamento">Faturamento <span class="n alerta" id="c-fat"></span></a>
   <a href="#caixa" id="t-caixa" hidden>Caixa <span class="n alerta" id="c-cx"></span></a>
   <a href="#historico" id="t-historico">Histórico</a>
-  <a href="#cadastros" id="t-cadastros">Cadastros</a>
+  <a href="#cadastros" id="t-cadastros">Cadastros <span class="n alerta" id="c-cad"></span></a>
 </div></nav>
 <div class="st" id="st"><i></i><span id="stTxt">Conectando…</span><span class="quem" id="quem" hidden><span id="quemTxt"></span><button class="lnk" id="sair" type="button">Sair</button></span></div>
 <section id="auth">
   <div id="aLogin">
-    <h2>Entrar</h2>
-    <p class="lead">Use o e-mail que o administrador cadastrou na equipe.</p>
+    <h2 id="aTit">Entrar</h2>
+    <p class="lead" id="aLead">Entre com seu e-mail e senha. Primeira vez? Crie sua conta e aguarde o administrador liberar.</p>
     <form class="card" id="fLogin" novalidate>
+      <div class="f" id="nomeBox" hidden><label for="aNome">Seu nome</label><input id="aNome" autocomplete="name"></div>
       <div class="f"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" inputmode="email"></div>
       <div class="f"><label for="aSenha">Senha</label><input type="password" id="aSenha" autocomplete="current-password"></div>
       <p id="authMsg" role="status"></p>
-      <div class="pilha"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeiro acesso: criar senha</button></div>
-      <div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="bEsqueci">Esqueci a senha</button></div>
+      <div class="pilha"><button class="btn" id="bEntrar">Entrar</button><button type="button" class="btn sec" id="bCriar">Primeira vez? Criar conta</button></div>
+      <div style="text-align:center;margin-top:8px;display:flex;justify-content:center;gap:18px"><button type="button" class="lnk" id="bEsqueci">Esqueci a senha</button><button type="button" class="lnk" id="bVoltaLogin" hidden>Já tenho conta</button></div>
     </form>
   </div>
   <div id="aNova" hidden>
@@ -108,8 +109,8 @@ body:not(.fora) #auth{display:none}
     </form>
   </div>
   <div id="aSem" hidden>
-    <h2>Acesso não liberado</h2>
-    <div class="card"><p style="margin-top:0">O e-mail <b id="semEmail"></b> ainda não está na equipe deste app.</p><p class="meta">Peça ao administrador para incluir seu e-mail em Cadastros → Equipe com acesso. Depois toque em Tentar de novo.</p>
+    <h2 id="semTit">Aguardando liberação</h2>
+    <div class="card"><p style="margin-top:0">Conta: <b id="semEmail"></b></p><p class="meta" id="semTxt"></p>
     <div class="acts"><button class="btn" id="bDenovo" type="button">Tentar de novo</button><button class="btn sec" id="bSair2" type="button">Sair</button></div></div>
   </div>
 </section>
@@ -338,7 +339,7 @@ const mats=r=>r.materiais||[];
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
 let R={coletas:[],cad:[],caixa:[]},remote={coletas:[],cad:[],caixa:[]};
-let db=null,meId='',dono=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
+let db=null,meId='',dono=false,adm=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
 let sel={mot:'',aj:[],pl:[]},openPick=null;
 const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
 let fila=[];try{fila=JSON.parse(localStorage.getItem('coletas.sb.fila')||'[]')}catch(e){}
@@ -521,7 +522,7 @@ function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r
     ${ANT[e.s]?`<div style="margin-top:8px"><button class="lnk" data-a="voltaEtapa" data-id="${id}">Voltar uma etapa</button></div>`:''}</article>`}).join('')
   :`<p class="vazio">${finS==='fazer'?'Nenhuma tarefa agora. Coletas marcadas como Faturado entram aqui assim que são iniciadas.':finS==='aguardando'?'Nada aguardando resposta.':'Nenhum navio concluído ainda.'}</p>`}
 
-/* ---------- caixa (só dono) ---------- */
+/* ---------- caixa (só quem tem permissão) ---------- */
 const pendCx=()=>R.coletas.filter(r=>r.negociacao==='cash'&&!r.cashLancado&&r.status!=='cancelada').sort((a,b)=>a.inicio-b.inicio);
 const doColeta=()=>R.coletas.filter(r=>r.negociacao==='cash'&&r.cashLancado&&r.status!=='cancelada').map(r=>({id:'col:'+r.id,tipo:'entrada',origem:'coleta',coletaId:r.id,navio:r.navio,porto:r.porto,valor:r.cashValor,moeda:r.cashMoeda||'BRL',data:r.fim||r.inicio,conferido:!!r.cashConf}));
 function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()],ms=[...new Set([cxMes,hoje().slice(0,7),...E.map(e=>loc(e.data).slice(0,7))])].sort().reverse();
@@ -563,15 +564,20 @@ function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='
 
 /* ---------- cadastros ---------- */
 const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['placa','Placas','Ex.: ABC1D23'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
-function rCad(){$('#cadList').innerHTML=GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
+function rCad(){$('#cadList').innerHTML=(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
+    const nm=p=>`<b style="overflow-wrap:anywhere;flex:1 1 180px">${esc(p.nome||p.email)}${p.email===meEmail?' (você)':''}${p.nome?`<br><span class="meta" style="font-weight:400">${esc(p.email)}</span>`:''}</b>`;
+    const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
+    return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
+    <p class="meta" style="margin:-4px 0 10px">Quem cria uma conta no site aparece aqui. Libere quem é da equipe.</p>
+    ${pend.map(p=>`<div class="it">${nm(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
+    <div class="card cad"><h3>Equipe com acesso (${ativos.length})</h3>
+    <p class="meta" style="margin:-4px 0 10px"><b>Caixa</b>: vê e lança no caixa interno. <b>Admin</b>: vê o caixa e libera acessos.</p>
+    ${ativos.map(p=>`<div class="it">${nm(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">${delKey==='eq:'+p.email?'Bloquear?':'×'}</button>`}</div>`).join('')}
+    ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='placa'?'<p class="meta" style="margin:-4px 0 10px">Marque em quais operações cada veículo trabalha. Sem marcação, aparece em todas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${t==='placa'?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
   ${L.map(c=>{const id=esc(c.id);return `<div class="it"><b>${esc(c.nome)}</b>${t==='placa'?Object.keys(MAT).map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
     <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">${delKey==='cad:'+c.id?'Remover?':'×'}</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
-  +(dono?`<div class="card cad"><h3>Equipe com acesso</h3><p class="meta" style="margin:-4px 0 10px">Só quem está nesta lista entra no app. Depois de incluída, a pessoa abre o site e toca em "Primeiro acesso: criar minha senha" com este e-mail.</p>
-  <div class="add"><input type="email" inputmode="email" data-k="eqmail" value="${esc(val('eqmail'))}" placeholder="email@exemplo.com" aria-label="E-mail"><button class="btn sm" data-a="eqadd">Adicionar</button></div>
-  ${equipe.map(p=>{const e=esc(p.email),eu=p.email===meEmail;return `<div class="it"><b style="overflow-wrap:anywhere">${e}${eu?' (você)':''}</b><button class="op${p.admin?' on':''}" data-a="eqadmin" data-e="${e}" aria-pressed="${p.admin}"${eu?' disabled':''}>Admin</button>${eu?'':`<button class="x" data-a="eqdel" data-e="${e}" aria-label="Remover ${e}">${delKey==='eq:'+p.email?'Remover?':'×'}</button>`}</div>`}).join('')}
-  <p class="meta">Admin vê o Caixa e gerencia a equipe.</p></div>`:'')
   +`<div class="card cad"><h3>Responsável pelo faturamento</h3><p class="meta" style="margin:-4px 0 10px">Quem cuida das tarefas na aba Faturamento.</p>
   <div class="add"><input data-k="resp" value="${esc(val('resp',resp()))}" aria-label="Responsável"><button class="btn sm" data-a="resp">Salvar</button></div>
   <h3 style="margin-top:14px">Quem emite a NF</h3><p class="meta" style="margin:-4px 0 10px">Nome usado no e-mail pedindo o faturamento da NF.</p>
@@ -584,7 +590,7 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
   $('#c-fat').textContent=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
   $('#c-cx').textContent=dono?pendCx().length||'':'';
-  $('#t-caixa').hidden=!dono;
+  $('#t-caixa').hidden=!dono;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
   if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
@@ -604,11 +610,9 @@ document.addEventListener('click',async e=>{
   if(a==='fechar'){abertos.delete(id);render();return}
   if(a==='editar'){editar(id);return}
   if(a==='mais'){lim+=60;render();return}
-  if(a==='eqadd'){const em=String(val('eqmail')).trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg('Digite um e-mail válido.',true);return}
-    if(equipe.some(p=>p.email===em)){msg('Esse e-mail já está na equipe.',true);return}
-    const {error}=await sb.from('equipe').insert({email:em});if(error){msg('Não foi possível adicionar: '+error.message,true);return}delete draft.eqmail;await carregaEquipe();msg('Incluído na equipe.');return}
-  if(a==='eqadmin'){const em=b.dataset.e,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({admin:!p.admin}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
-  if(a==='eqdel'){const em=b.dataset.e;dois('eq:'+em,async()=>{const {error}=await sb.from('equipe').delete().eq('email',em);if(error){msg('Não foi possível remover.',true);return}await carregaEquipe();msg('Removido da equipe.')});return}
+  if(a==='eqst'){const em=b.dataset.e,st=b.dataset.s;const {error}=await sb.from('equipe').update({status:st}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();msg(st==='ativo'?'Acesso liberado.':'Pedido recusado.');return}
+  if(a==='eqtg'){const em=b.dataset.e,c=b.dataset.c,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({[c]:!p[c]}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
+  if(a==='eqbloq'){const em=b.dataset.e;dois('eq:'+em,async()=>{const {error}=await sb.from('equipe').update({status:'bloqueado',admin:false,caixa:false}).eq('email',em);if(error){msg('Não foi possível bloquear.',true);return}await carregaEquipe();msg('Acesso bloqueado.')});return}
   if(a==='add'){const t=b.dataset.t,n=String(val('add:'+t)).trim();if(!n){msg('Digite um nome.',true);return}
     const nome=t==='placa'?n.toUpperCase().replace(/\s+/g,''):n;if(cadL(t).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){msg('Já está cadastrado.',true);return}
     delete draft['add:'+t];grava('cad',{id:t+'_'+novoId(),tipo:t,nome,ops:[]});return}
@@ -661,18 +665,23 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let meEmail='',equipe=[],canal=null,iniciado=false;
 const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
 const aMsg=(t,ok)=>{const m=$('#authMsg');m.textContent=t;m.className=ok?'ok':'err'};
-async function carregaEquipe(){if(!dono)return;const {data,error}=await sb.from('equipe').select('email,nome,admin').order('email');if(!error){equipe=data||[];if(tab==='cadastros')render()}}
+async function carregaEquipe(){if(!adm)return;const {data,error}=await sb.from('equipe').select('email,nome,admin,caixa,status,criado_em').order('criado_em');if(!error){equipe=data||[];render()}}
 async function carregaTudo(){let ok=true;
   for(const c of dono?COLS:['coletas','cad']){const {data,error}=await sb.from(TAB[c]).select('id,dados');if(error){ok=false;continue}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))}
-  ligado=ok;merge();envia()}
+  ligado=ok;merge();envia();carregaEquipe()}
 async function iniciar(session){const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
   $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
   let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
-  const {data:eq,error}=await sb.from('equipe').select('email,admin').eq('email',meEmail).maybeSingle();
-  if(error){if(!(memb&&memb.email===meEmail)){tela('aSem');$('#semEmail').textContent=meEmail+' (sem conexão para conferir)';return}dono=!!memb.admin}
-  else if(!eq){try{localStorage.removeItem('coletas.sb.membro')}catch(e){}tela('aSem');$('#semEmail').textContent=meEmail;return}
-  else{dono=!!eq.admin;try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:dono}))}catch(e){}}
+  let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status').eq('email',meEmail).maybeSingle();
+  const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro')}catch(e){}$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=meEmail;tela('aSem')};
+  if(!error&&!eq){const nome=String(u.user_metadata?.nome||'').trim();const r=await sb.from('equipe').insert({email:meEmail,nome:nome||null});
+    if(r.error&&!/duplicate/i.test(r.error.message||'')){sem('Não foi possível enviar o pedido','Tente de novo em instantes.');return}
+    sem('Pedido de acesso enviado','O administrador precisa liberar seu acesso. Quando ele liberar, toque em Tentar de novo.');return}
+  if(error){if(!(memb&&memb.email===meEmail&&memb.status==='ativo')){sem('Sem conexão','Não foi possível conferir seu acesso. Verifique a internet e toque em Tentar de novo.');return}eq=memb}
+  if(eq.status==='pendente'){sem('Aguardando liberação','Seu pedido de acesso já foi enviado. Quando o administrador liberar, toque em Tentar de novo.');return}
+  if(eq.status==='bloqueado'){sem('Acesso não liberado','Seu acesso foi recusado ou bloqueado pelo administrador.');return}
+  adm=!!eq.admin;dono=adm||!!eq.caixa;try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:adm,caixa:!!eq.caixa,status:'ativo'}))}catch(e){}
   db=sb;tela('app');
   if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];merge()}
   rota();status();if(iniciado)return;iniciado=true;
@@ -689,11 +698,14 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('
   const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
   if(error){aMsg(/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e depois entre.':/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message);return}
   iniciar(data.session)});
-$('#bCriar').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
+$('#bCriar').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value,nome=$('#aNome').value.trim();
+  if($('#nomeBox').hidden){$('#nomeBox').hidden=false;$('#bVoltaLogin').hidden=false;$('#bCriar').textContent='Criar minha conta';$('#bEntrar').hidden=true;$('#aTit').textContent='Criar conta';$('#aSenha').autocomplete='new-password';aMsg('Preencha seu nome, e-mail e uma senha.',true);$('#aNome').focus();return}
+  if(!nome){aMsg('Digite seu nome.');return}
   if(!em){aMsg('Digite seu e-mail.');return}if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);
-  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
-  if(error){aMsg(/registered|exists/i.test(error.message)?'Esse e-mail já tem acesso. Use Entrar ou Esqueci a senha.':'Não foi possível criar: '+error.message);return}
-  if(data.session)iniciar(data.session);else aMsg('Enviamos um link de confirmação para seu e-mail. Abra o link e depois entre aqui.',true)});
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0],data:{nome}}});
+  if(error){aMsg(/registered|exists/i.test(error.message)?'Esse e-mail já tem conta. Use Entrar ou Esqueci a senha.':'Não foi possível criar: '+error.message);return}
+  if(data.session)iniciar(data.session);else aMsg('Conta criada. Enviamos um link de confirmação para seu e-mail: abra o link e depois entre aqui.',true)});
+$('#bVoltaLogin').addEventListener('click',()=>{$('#nomeBox').hidden=true;$('#bEntrar').hidden=false;$('#bCriar').textContent='Primeira vez? Criar conta';$('#aTit').textContent='Entrar';$('#bVoltaLogin').hidden=true;$('#authMsg').textContent=''});
 $('#bEsqueci').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase();if(!em){aMsg('Digite seu e-mail acima e toque de novo em Esqueci a senha.');return}
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
   aMsg(error?'Não foi possível enviar: '+error.message:'Se esse e-mail tiver acesso, enviamos um link para criar uma nova senha.',!error)});

@@ -8,16 +8,16 @@ Site: https://leoofclima.github.io/coletas-porto/
 
 - **Site estático** hospedado no GitHub Pages (`index.html`), feito para celular. Pode ser instalado na tela inicial e abre mesmo sem internet (`sw.js`).
 - **Banco de dados** no Supabase (projeto "Leoofclima's Project"), com as tabelas:
-  - `equipe`: e-mails autorizados a entrar. `admin = true` vê o Caixa e gerencia a equipe.
-  - `coletas`, `cadastros`: visíveis e editáveis por toda a equipe autorizada.
-  - `caixa`: só administradores.
+  - `equipe`: pedidos de acesso e permissões (`status` pendente/ativo/bloqueado, `caixa`, `admin`).
+  - `coletas`, `cadastros`: visíveis e editáveis por quem está com status ativo.
+  - `caixa`: só quem tem permissão de Caixa ou é Admin.
 - O acesso é controlado por Row Level Security no Supabase. A chave que está no `index.html` é a chave publicável, feita para ficar no navegador.
 
-## Incluir alguém na equipe
+## Liberar alguém na equipe
 
-1. Entre como administrador e abra **Cadastros → Equipe com acesso**.
-2. Adicione o e-mail da pessoa.
-3. A pessoa abre o site e toca em **Primeiro acesso: criar minha senha**.
+1. A pessoa abre o site, toca em **Primeira vez? Criar conta** e preenche nome, e-mail e senha.
+2. O pedido aparece para o administrador em **Cadastros → Pedidos de acesso**.
+3. O administrador toca em **Liberar** e, se for o caso, marca **Caixa** ou **Admin**.
 
 ## Arquivos
 
