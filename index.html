@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coletas no porto</title>
-<meta name="theme-color" content="#0B2545">
+<meta name="theme-color" content="#0B3B20">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: prático, de campo — sinalização portuária, legível no sol, sem enfeite (paleta do cliente: gelo, marinho, oceano, âmbar)
+/* VOICE: app de campo moderno — cartões limpos, navegação no polegar (paleta do cliente: gelo, verde #01700A, verde-escuro, âmbar)
    IDEA: a prancheta de controle do cais, com abas como as guias de um bloco
    PICTURE: o próprio formulário, logo abaixo de uma faixa verde com casco e linha d'água
    COLOUR+TYPE: branco e verde (pedido do cliente), âmbar e vermelho só para atraso; Barlow Condensed + Barlow
    LAYOUT: uma coluna calma até 760px, abas fixas no topo, cartões empilhados */
-:root{color-scheme:light dark;--bg:light-dark(#F4F7FA,#081321);--card:light-dark(#fff,#0f1e31);--ink:light-dark(#0B2545,#e6edf5);--mut:light-dark(#4d6178,#95a8bc);--line:light-dark(#d4dde8,#21364d);--g:light-dark(#134074,#6aa6e0);--on-g:light-dark(#fff,#081321);--cta:light-dark(#D97706,#f59e0b);--on-cta:light-dark(#fff,#1a0f00);--gd:light-dark(#0B2545,#0a1a2e);--gl:light-dark(#e2ebf5,#14304d);--warn:light-dark(#b45309,#f2a64b);--red:light-dark(#E63946,#ff6b75)}
+:root{color-scheme:light dark;--bg:light-dark(#F4F7F4,#0a120d);--card:light-dark(#fff,#121d16);--ink:light-dark(#0B3B20,#e4efe7);--mut:light-dark(#5A6B60,#9db1a4);--line:light-dark(#DFE8E1,#24372b);--g:light-dark(#01700A,#4cc35a);--on-g:light-dark(#fff,#06140a);--cta:light-dark(#D97706,#f59e0b);--on-cta:light-dark(#fff,#1a0f00);--gd:light-dark(#0B3B20,#0d2416);--gl:light-dark(#E3F1E4,#163a20);--fld:light-dark(#F9FBF9,#0f1912);--warn:light-dark(#b45309,#f2a64b);--red:light-dark(#E63946,#ff6b75)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -68,27 +68,27 @@ body:not(.fora) #auth{display:none}
 #st .quem span{overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 </style>
 <header class="top"><div class="in">
-  <div><h1>Coletas no porto</h1><p>Sludge, garbage e slop · São Luís</p></div>
-  <svg viewBox="0 0 170 62" aria-hidden="true">
-    <rect x="96" y="10" width="26" height="18" rx="2" fill="#fff"/>
-    <rect x="101" y="14" width="5" height="4" fill="#0B2545"/><rect x="110" y="14" width="5" height="4" fill="#0B2545"/>
-    <rect x="106" y="2" width="6" height="9" fill="#D97706"/>
-    <rect x="34" y="20" width="16" height="9" fill="#D97706"/><rect x="52" y="20" width="16" height="9" fill="#fff" opacity=".85"/><rect x="70" y="20" width="16" height="9" fill="#5b8fc9"/>
-    <path d="M8 30h150l-14 18H22z" fill="#fff"/><path d="M12 38h142l-3 4H15z" fill="#E63946"/>
-    <path d="M0 50q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v12H0z" fill="#fff" opacity=".2"/>
-  </svg>
-</div></header>
+  <div class="tt"><span id="hSub">Sludge, garbage e slop · São Luís</span><h1 id="hTit">Coletas no porto</h1></div>
+  <div class="hr"><span class="st" id="st"><i></i><span id="stTxt">Conectando…</span></span>
+    <span id="quem" hidden><button class="av" id="avBtn" type="button" aria-label="Minha conta" aria-expanded="false" aria-controls="contaMenu">··</button></span></div>
+</div>
+<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="sair" type="button">Sair</button></div>
+</header>
 <nav class="tabs" aria-label="Seções"><div class="in">
-  <a href="#nova" id="t-nova">Nova coleta</a>
-  <a href="#andamento" id="t-andamento">Em andamento <span class="n" id="c-and"></span></a>
-  <a href="#faturamento" id="t-faturamento">Faturamento <span class="n alerta" id="c-fat"></span></a>
-  <a href="#caixa" id="t-caixa" hidden>Caixa <span class="n alerta" id="c-cx"></span></a>
-  <a href="#historico" id="t-historico">Histórico</a>
-  <a href="#painel" id="t-painel" hidden>Painel</a>
-  <a href="#cadastros" id="t-cadastros">Cadastros <span class="n alerta" id="c-cad"></span></a>
+  <a href="#nova" id="t-nova"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Nova</a>
+  <a href="#andamento" id="t-andamento"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="n" id="c-and"></span></span>Andamento</a>
+  <a href="#faturamento" id="t-faturamento"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="n alerta" id="c-fat"></span></span>Faturamento</a>
+  <a href="#historico" id="t-historico"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg></span>Histórico</a>
+  <a href="#mais" id="t-mais"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="n alerta" id="c-mais"></span></span>Mais</a>
 </div></nav>
-<div class="st" id="st"><i></i><span id="stTxt">Conectando…</span><span class="quem" id="quem" hidden><span id="quemTxt"></span><button class="lnk" id="sair" type="button">Sair</button></span></div>
 <section id="auth">
+  <div class="hero" aria-hidden="true">
+    <svg viewBox="0 0 390 210" preserveAspectRatio="xMidYMax slice"><circle cx="330" cy="40" r="110" fill="#124A2A"/><circle cx="40" cy="170" r="80" fill="#124A2A" opacity=".6"/>
+      <g transform="translate(70 70)"><rect x="150" y="0" width="46" height="34" rx="4" fill="#fff"/><rect x="158" y="8" width="9" height="8" fill="#0B3B20"/><rect x="174" y="8" width="9" height="8" fill="#0B3B20"/><rect x="168" y="-20" width="11" height="20" fill="#D97706"/>
+      <rect x="30" y="18" width="34" height="18" fill="#D97706"/><rect x="68" y="18" width="34" height="18" fill="#fff" opacity=".85"/><rect x="106" y="18" width="34" height="18" fill="#4FA35A"/><path d="M0 38h250l-26 34H26z" fill="#fff"/><path d="M14 54h222l-5 6H19z" fill="#E63946"/></g>
+      <path d="M0 175q24-12 48 0t48 0 48 0 48 0 48 0 48 0 48 0 48 0 48 0v40H0z" fill="#124A2A"/><path d="M0 192q24-12 48 0t48 0 48 0 48 0 48 0 48 0 48 0 48 0 48 0v30H0z" fill="var(--bg)"/></svg>
+  </div>
+  <div class="marca"><h1>Coletas no porto</h1><p>Sludge, garbage e slop · São Luís</p></div>
   <div id="aLogin">
     <h2 id="aTit">Entrar</h2>
     <p class="lead" id="aLead">Entre com seu e-mail e senha. Primeira vez? Crie sua conta e aguarde o administrador liberar.</p>
@@ -180,15 +180,17 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 <form id="form" novalidate>
   <h2 id="fTitle">Início de coleta</h2>
   <p class="lead" id="fLead">O fim da coleta é registrado na aba Em andamento.</p>
-  <fieldset><legend>Material * <span class="meta" style="font-weight:400">(escolha um)</span></legend><div class="chips big">
-    <label class="chip"><input type="radio" name="mat" value="sludge"><span>Sludge</span></label>
-    <label class="chip"><input type="radio" name="mat" value="garbage"><span>Garbage</span></label>
-    <label class="chip"><input type="radio" name="mat" value="slop"><span>Slop</span></label>
-  </div></fieldset>
+  <div class="sec"><fieldset><legend class="sech">Material *</legend><div class="mats">
+    <label class="chip"><input type="radio" name="mat" value="sludge"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.3 4 6 7.2 6 10.8a6 6 0 0 1-12 0c0-3.6 2.7-6.8 6-10.8z"/></svg>Sludge</span></label>
+    <label class="chip"><input type="radio" name="mat" value="garbage"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1.2 14h11.6L19 6"/><path d="M10 11v5M14 11v5"/></svg>Garbage</span></label>
+    <label class="chip"><input type="radio" name="mat" value="slop"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2 0 2-1.5 4-1.5S8 8 10 8s2-1.5 4-1.5S16 8 18 8s2-1.5 4-1.5"/><path d="M2 13c2 0 2-1.5 4-1.5S8 13 10 13s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg>Slop</span></label>
+  </div></fieldset></div>
+  <div class="sec"><h4 class="sech">Navio e local</h4>
   <div class="f"><label for="navio">Nome do navio *</label><input id="navio" name="navio" autocomplete="off" autocapitalize="characters"></div>
     <div class="f"><label for="porto">Porto *</label><select id="porto" name="porto"></select><small class="meta" id="h-porto" hidden>Nenhum porto cadastrado. <a href="#cadastros">Cadastrar</a></small></div>
     <div class="f"><label for="agencia">Agência *</label><select id="agencia" name="agencia"></select><small class="meta" id="h-agencia" hidden>Nenhuma agência cadastrada. <a href="#cadastros">Cadastrar</a></small></div>
-  <fieldset><legend>Negociação *</legend><div class="chips big">
+  </div>
+  <div class="sec"><fieldset><legend class="sech">Negociação *</legend><div class="seg3">
     <label class="chip"><input type="radio" name="neg" value="free"><span>Free</span></label>
     <label class="chip"><input type="radio" name="neg" value="cash"><span>In cash</span></label>
     <label class="chip"><input type="radio" name="neg" value="faturado"><span>Faturado</span></label>
@@ -202,11 +204,15 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
     <div class="f" id="pagBox" hidden><label for="pagadora">Agência que vai pagar *</label><select id="pagadora" name="pagadora"></select></div>
     <p class="meta" style="margin:-4px 0 12px" id="fatNota">Cria a tarefa de mandar o e-mail pedindo faturamento.</p>
   </div>
+  </div>
+  <div class="sec"><h4 class="sech">Equipe e veículo</h4>
   <div class="f"><span class="lbl">Motorista *</span><div id="motBox"></div></div>
   <div class="f"><span class="lbl">Ajudantes</span><div id="ajBox"></div></div>
   <div class="f" id="cavF"><span class="lbl">Placa do cavalo *</span><div id="cavBox"></div></div>
   <div class="f" id="carF"><span class="lbl">Placa da carreta / tanque *</span><div id="carBox"></div></div>
   <div class="f" id="bauF" hidden><span class="lbl">Placa do caminhão baú *</span><div id="bauBox"></div></div>
+  </div>
+  <div class="sec"><h4 class="sech">Horário e observações</h4>
   <div class="f"><label for="inicio">Início</label><input type="datetime-local" id="inicio" name="inicio"></div>
   <div id="fimBox" hidden>
     <h3 style="font-size:22px;margin:4px 0 12px">Fim da coleta</h3>
@@ -214,7 +220,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
     <div id="fimQ"></div>
   </div>
   <div class="f"><label for="obs">Observações</label><textarea id="obs" name="obs"></textarea></div>
-  <div class="acts"><button class="btn" id="fSubmit">Iniciar coleta</button><button type="button" class="btn sec" id="fCancel" hidden>Cancelar edição</button></div>
+  </div>
+  <div class="acts barra"><button class="btn" id="fSubmit">Iniciar coleta</button><button type="button" class="btn sec" id="fCancel" hidden>Cancelar edição</button></div>
 </form>
 
 </section>
@@ -361,6 +368,14 @@ input[type=file]{padding:10px;min-height:auto}
   </div>
 </section>
 
+<section class="view" id="v-mais" hidden>
+  <div class="hub">
+    <a href="#painel" id="mi-painel" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Painel e relatórios</a>
+    <a href="#caixa" id="mi-caixa" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Caixa<span class="n alerta" id="c-cx"></span></a>
+    <a href="#cadastros" id="mi-cad"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Cadastros e equipe<span class="n alerta" id="c-cad"></span></a>
+  </div>
+</section>
+
 <section class="view" id="v-historico" hidden>
   <h2>Histórico</h2>
   <p class="lead">Todas as coletas. Toque numa coleta para ver, editar ou excluir.</p>
@@ -388,6 +403,87 @@ input[type=file]{padding:10px;min-height:auto}
   <div id="cadList"></div>
 </section>
 </main>
+
+<style>
+/* ===== novo design: app moderno verde ===== */
+body{font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif}
+button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
+.top{background:var(--gd);color:#fff;border-radius:0 0 28px 28px;position:relative;z-index:12}
+.top .in{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 22px;display:flex;align-items:center;gap:12px}
+.top .tt{flex:1;display:flex;flex-direction:column;gap:3px}
+#hSub{font-size:13px;color:#B5CDBD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hTit{font-size:clamp(30px,8vw,36px);font-weight:700;line-height:1}
+.hr{display:flex;align-items:center;gap:10px;flex:none}
+.top .st{max-width:none;margin:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;font-weight:500;gap:7px}
+.top .st i{width:8px;height:8px;background:#9db1a4}.top .st.on i{background:#4ADE80}.top .st.fila i{background:#F2B661}
+#stTxt{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .st.on #stTxt{max-width:none}
+.av{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:#01700A;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;padding:0}
+.contaMenu{position:absolute;right:max(4vw,16px);top:calc(100% - 14px);z-index:20;width:min(280px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 14px 36px rgb(0 0 0/.2);padding:14px;display:flex;flex-direction:column;gap:8px}
+body.fora .top,body.carregando .top .hr{display:none}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:11;background:var(--card);border-top:1px solid var(--line);overflow:visible;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:0 auto;padding:6px 4px 8px}
+nav.tabs a{min-height:56px;flex-direction:column;gap:3px;padding:0;color:var(--mut);font-size:11px;font-weight:500;border:0;white-space:nowrap}
+nav.tabs a .ic{position:relative;width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+nav.tabs a[aria-current=page] .ic{background:light-dark(#FDF3E3,#3a2a10);color:var(--cta)}
+nav.tabs .n{position:absolute;top:-3px;right:5px;min-width:17px;height:17px;padding:0 4px;font-size:10px;font-weight:700;background:var(--g);color:#fff}
+nav.tabs .n.alerta{background:var(--cta)}
+.wrap{padding:16px max(4vw,16px) calc(110px + env(safe-area-inset-bottom))}
+.view>h2:first-child{display:none}
+#fTitle,#fLead{display:none}#form.editando #fTitle,#form.editando #fLead{display:block}
+#form.editando #fTitle{font-size:28px;margin:4px 0}
+.lead{font-size:15px;margin:2px 0 14px}
+.card,.sec{border:0;border-radius:20px;background:var(--card);box-shadow:0 1px 2px rgb(11 59 32/.07),0 0 0 1px light-dark(transparent,#24372b)}
+.sec{padding:16px;margin-bottom:14px}
+.sech{margin:0 0 12px;padding:0;font:600 13px Inter,sans-serif;color:var(--mut);letter-spacing:.2px}
+.sec .f:last-child,.sec fieldset:last-child,.sec .box:last-child{margin-bottom:0}
+.f{margin-bottom:14px}
+.f>label,.lbl{font-size:13px;font-weight:600}
+input,select,textarea{border-radius:12px;background:var(--fld);min-height:50px}
+input[type=checkbox],input[type=radio]{min-height:auto}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mats label.chip{display:block}
+.mats label.chip span{width:100%;height:92px;flex-direction:column;justify-content:center;gap:8px;border-radius:16px;font-size:15px;padding:0}
+.mats label.chip span svg{width:26px;height:26px;color:var(--g)}
+.mats label.chip input:checked+span svg{color:#fff}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:light-dark(#EEF3EF,#0f1912);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg3 label.chip{display:block}
+.seg3 label.chip span{width:100%;min-height:44px;justify-content:center;border:0;border-radius:11px;background:transparent;color:var(--mut);padding:0;font-size:15px}
+.seg3 label.chip input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(11 59 32/.2);font-weight:700}
+.box{border-radius:14px;margin:0 0 4px}
+.pick{min-height:54px;border-radius:12px;background:var(--fld);font-weight:600}
+.pick::after{border:0;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0 0}
+.pick[aria-expanded=true]::after{border-right-color:var(--g);border-bottom-color:var(--g);transform:rotate(-135deg);margin:4px 4px 0 0}
+.menu{border-radius:14px}
+.btn{border-radius:14px}.btn.sm{border-radius:12px}
+.barra{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:5;margin:0 calc(-1 * max(4vw,16px));padding:14px max(4vw,16px) 6px;background:linear-gradient(to bottom,transparent,var(--bg) 32%)}
+.barra .btn:first-child{box-shadow:0 6px 16px rgb(217 119 6/.3)}
+.row1 h3{font-size:26px}.os{font-size:12px;letter-spacing:.4px}
+.tag{padding:5px 10px}
+.seg{border:0;background:light-dark(#EEF3EF,#0f1912);padding:4px;gap:4px;border-radius:14px}
+.seg button{border-radius:11px;background:transparent;min-height:44px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(11 59 32/.2)}
+.sum div,.kpis div{border:0;border-radius:20px;box-shadow:0 1px 2px rgb(11 59 32/.07)}
+.sum div:first-child,.kpis div:first-child{background:var(--gd);color:#fff}
+.vazio{border-radius:20px;background:var(--card)}
+.comp,.logbox{border:0}
+.prox.go{box-shadow:inset 4px 0 0 var(--cta)}
+#msg{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:14px}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub a{position:relative;min-height:110px;padding:16px;border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgb(11 59 32/.07)}
+.hub .ic{width:42px;height:42px;border-radius:12px;background:var(--gl);color:var(--g);display:grid;place-items:center}
+.hub .n{position:absolute;top:14px;right:14px}
+#auth{max-width:460px;padding:0 max(4vw,16px) 40px}
+#auth .hero{margin:0 calc(-1 * max(4vw,16px));background:var(--gd);height:200px;overflow:hidden}
+#auth .hero svg{width:100%;height:100%;display:block}
+#auth .marca{margin:8px 0 16px}#auth .marca h1{font-size:38px;font-weight:700}#auth .marca p{margin:4px 0 0;color:var(--mut)}
+#auth h2{font-size:26px}
+#auth .card{padding:20px}
+#auth .lead{margin-bottom:12px}
+@media(min-width:900px){#auth .hero{border-radius:0 0 28px 28px}}
+</style>
 
 <script src="supabase.min.js"></script>
 <script>
@@ -468,7 +564,7 @@ function toggles(){const n=F.neg.value;$('#cashBox').hidden=n!=='cash';$('#fatBo
 const campos=['inicio','navio','porto','agencia','pagadora','obs'];
 function salvaRasc(){if(editId)return;const o={mats:fMats(),neg:F.neg.value,mesma:F.mesma.checked,sel};for(const c of campos)o[c]=F[c].value;try{localStorage.setItem('coletas.sb.rasc',JSON.stringify(o))}catch(e){}}
 function resetForm(){F.reset();editId=null;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=loc(Date.now());
-  $('#fTitle').textContent='Início de coleta';$('#fLead').textContent='O fim da coleta é registrado na aba Em andamento.';
+  F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Início de coleta';$('#fLead').textContent='O fim da coleta é registrado na aba Em andamento.';
   $('#fSubmit').textContent='Iniciar coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
   let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
   if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=(o.mats||[]).includes(i.value);F.neg.value=o.neg||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
@@ -480,7 +576,7 @@ function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();
   sel={mot:r.motorista||'',aj:[...(r.ajudantes||[])],cav:r.bau?'':cavDe(r),car:r.bau?'':carDe(r),bau:r.bau||''};
   const fin=r.status==='finalizada';$('#fimBox').hidden=!fin;if(fin)F.fim.value=r.fim?loc(r.fim):'';
   $('#cashNota').textContent=r.cashLancado?'Valor já informado. Preencha só se precisar corrigir.':'Entra no controle de caixa.';
-  $('#fTitle').textContent='Editar coleta';$('#fLead').textContent=`${r.navio} · iniciada em ${fmt(r.inicio)}`;
+  F.classList.add('editando');$('#hTit').textContent='Editar coleta';$('#fTitle').textContent='Editar coleta';$('#fLead').textContent=`${r.navio} · iniciada em ${fmt(r.inicio)}`;
   $('#fSubmit').textContent='Salvar alterações';$('#fCancel').hidden=false;toggles();rChips();rFimQ();location.hash='nova';scrollTo(0,0)}
 F.addEventListener('input',salvaRasc);
 F.addEventListener('change',e=>{if(e.target.name==='mat'){const m=fMats();if(sel.cav&&!placasOk(m,'cavalo').includes(sel.cav))sel.cav='';if(sel.car&&!placasOk(m,'carreta').includes(sel.car))sel.car='';if(!soBau(m))sel.bau='';rChips();rFimQ()}toggles();salvaRasc()});
@@ -819,7 +915,8 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
   $('#c-fat').textContent=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
   $('#c-cx').textContent=dono?pendCx().length||'':'';
-  $('#t-caixa').hidden=!dono;$('#t-painel').hidden=!adm;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
+  $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
+  $('#c-mais').textContent=((+$('#c-cx').textContent||0)+(+$('#c-cad').textContent||0))||'';
   if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
@@ -895,9 +992,16 @@ for(const el of document.querySelectorAll('[data-r]'))el.addEventListener('chang
 $('#segH').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){histS=s;lim=60;render()}});
 $('#busca').addEventListener('input',e=>{busca=e.target.value;lim=60;render()});
 
-const views=['nova','andamento','faturamento','caixa','historico','painel','cadastros'];
+const views=['nova','andamento','faturamento','caixa','historico','painel','cadastros','mais'];
+const TIT={nova:'Nova coleta',andamento:'Em andamento',faturamento:'Faturamento',caixa:'Caixa',historico:'Histórico',painel:'Painel',cadastros:'Cadastros',mais:'Mais'};
+const navDe=t=>['caixa','painel','cadastros','mais'].includes(t)?'mais':t;
+let meNome='';
+const dataHoje=()=>{const t=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
 function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h='nova';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
-  for(const v of views){$('#v-'+v).hidden=v!==tab;$('#t-'+v).setAttribute('aria-current',v===tab?'page':'false')}render()}
+  for(const v of views)$('#v-'+v).hidden=v!==tab;
+  for(const a of $$('nav.tabs a'))a.setAttribute('aria-current',a.id==='t-'+navDe(tab)?'page':'false');
+  $('#hTit').textContent=editId&&tab==='nova'?'Editar coleta':TIT[tab];$('#hSub').textContent=tab==='nova'&&meNome?'Olá, '+meNome:dataHoje();
+  $('#contaMenu').hidden=true;$('#avBtn').setAttribute('aria-expanded','false');if(novo)scrollTo(0,0);render()}
 addEventListener('hashchange',rota);
 $('#cxData').value=hoje();
 for(const c of COLS)R[c]=fila.filter(f=>f.col===c&&!f.del).map(f=>f.d);
@@ -927,6 +1031,8 @@ async function carregaTudo(){let ok=true;
   ligado=ok;merge();envia();carregaEquipe()}
 async function iniciar(session){if(!valida(session)){tela('aLogin');return}const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
   $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
+  meNome=String(u.user_metadata?.nome||'').trim().split(/\s+/)[0]||'';
+  const ini=String(u.user_metadata?.nome||meEmail).trim().split(/[\s@._-]+/).filter(Boolean);$('#avBtn').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase();
   let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
   let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status').eq('email',meEmail).maybeSingle();
@@ -970,7 +1076,9 @@ $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#
   const {data,error}=await sb.auth.updateUser({password:pw});if(error){$('#novaMsg').textContent='Erro: '+error.message;return}
   const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
 const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro')}catch(e){}location.replace(location.href.split('#')[0])};
-$('#sair').addEventListener('click',sair);$('#bSair2').addEventListener('click',sair);
+$('#sair').addEventListener('click',sair);
+$('#avBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#contaMenu'),ab=m.hidden;m.hidden=!ab;$('#avBtn').setAttribute('aria-expanded',String(ab))});
+document.addEventListener('click',e=>{if(!$('#contaMenu').hidden&&!e.target.closest('#contaMenu,#avBtn')){$('#contaMenu').hidden=true;$('#avBtn').setAttribute('aria-expanded','false')}});$('#bSair2').addEventListener('click',sair);
 $('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(valida(session))iniciar(session);else tela('aLogin')});
 let recup=/type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recup=true;tela('aNova')}else if(ev==='SIGNED_OUT'){tela('aLogin')}});
