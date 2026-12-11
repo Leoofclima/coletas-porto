@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir mesmo sem internet no cais e mostra as notificações.
-const CACHE = 'coletas-v5';
+const CACHE = 'coletas-v6';
 const ARQS = ['./', './index.html', './supabase.min.js', './xlsx.mini.min.js', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', e => {
