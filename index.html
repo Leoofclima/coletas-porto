@@ -117,6 +117,22 @@ body:not(.fora) #auth{display:none}
   </div>
 </section>
 <div id="msg" role="status" aria-live="polite"></div>
+<style>
+.modal{position:fixed;inset:0;z-index:30;background:rgb(4 12 24/.55);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(100%,420px);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.mbox h3{font-size:24px;margin-bottom:8px}
+.mbox .btn.perigo{background:var(--red);color:#fff}.mbox .btn.perigo:disabled{opacity:.55;cursor:not-allowed}
+#confMsg{min-height:20px;color:var(--red);font-weight:600;margin:0 0 10px}
+</style>
+<div class="modal" id="conf" hidden role="dialog" aria-modal="true" aria-labelledby="confTit">
+  <form class="mbox" id="confForm" novalidate>
+    <h3 id="confTit">Confirmar</h3>
+    <p id="confTxt" style="margin-top:0"></p>
+    <div class="f" style="margin-bottom:8px"><label for="confSenha">Digite a senha da sua conta</label><input type="password" id="confSenha" autocomplete="current-password"></div>
+    <p id="confMsg" role="alert"></p>
+    <div class="acts"><button class="btn perigo" id="confOk" disabled>Remover (5)</button><button class="btn sec" id="confNo" type="button">Cancelar</button></div>
+  </form>
+</div>
 
 <style>
 .view h2{font-size:30px;margin:6px 0 4px}
@@ -735,6 +751,25 @@ const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3>
   ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
   :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
 
+/* ---------- confirmação com senha + contagem ---------- */
+let confAcao=null,confTimer=null,confRot='Remover',confPronto=false;
+function confirmaSenha(titulo,texto,rotulo,acao){confAcao=acao;confRot=rotulo;confPronto=false;
+  $('#confTit').textContent=titulo;$('#confTxt').textContent=texto;$('#confSenha').value='';$('#confMsg').textContent='';$('#conf').hidden=false;
+  const ok=$('#confOk');let n=5;ok.disabled=true;ok.textContent=`${rotulo} (${n})`;clearInterval(confTimer);
+  confTimer=setInterval(()=>{n--;if(n<=0){clearInterval(confTimer);confPronto=true;ok.disabled=false;ok.textContent=rotulo}else ok.textContent=`${rotulo} (${n})`},1000);
+  setTimeout(()=>$('#confSenha').focus(),60)}
+function fechaConf(){clearInterval(confTimer);$('#conf').hidden=true;confAcao=null;confPronto=false;$('#confSenha').value=''}
+$('#confNo').addEventListener('click',fechaConf);
+$('#conf').addEventListener('click',e=>{if(e.target.id==='conf')fechaConf()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#conf').hidden)fechaConf()});
+$('#confForm').addEventListener('submit',async e=>{e.preventDefault();const ok=$('#confOk');if(!confPronto||!confAcao)return;
+  const pw=$('#confSenha').value;if(!pw){$('#confMsg').textContent='Digite sua senha.';return}
+  if(navigator.onLine===false){$('#confMsg').textContent='Sem internet: não dá para conferir a senha agora.';return}
+  ok.disabled=true;ok.textContent='Conferindo…';
+  const {error}=await sb.auth.signInWithPassword({email:meEmail,password:pw});
+  if(error){$('#confMsg').textContent=/invalid/i.test(error.message||'')?'Senha incorreta.':'Não foi possível conferir: '+error.message;ok.disabled=false;ok.textContent=confRot;$('#confSenha').select();return}
+  const f=confAcao;fechaConf();try{await f()}catch(err){msg('Não foi possível concluir.',true)}});
+
 /* ---------- edição de nomes (admin) ---------- */
 let editCad=null,editEq=null;
 function nomeCad(c,t){const id=esc(c.id);
@@ -762,12 +797,12 @@ function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.
     ${pend.map(p=>`<div class="it">${nm(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
     <div class="card cad"><h3>Equipe com acesso (${ativos.length})</h3>
     <p class="meta" style="margin:-4px 0 10px"><b>Caixa</b>: vê e lança no caixa interno. <b>Admin</b>: vê o caixa e libera acessos.</p>
-    ${ativos.map(p=>`<div class="it">${nm(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">${delKey==='eq:'+p.email?'Bloquear?':'×'}</button>`}</div>`).join('')}
+    ${ativos.map(p=>`<div class="it">${nm(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">×</button>`}</div>`).join('')}
     ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='cavalo'||t==='carreta'?'<p class="meta" style="margin:-4px 0 10px">Se uma placa só trabalha com sludge ou só com slop, marque aqui. Sem marcação, aparece nas duas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${ehPlaca(t)?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
   ${L.map(c=>{const id=esc(c.id);return `<div class="it">${nomeCad(c,t)}${t==='agencia'?`<input class="mini" type="email" multiple data-k="ae:${id}" data-ae="${id}" value="${esc(val('ae:'+c.id,c.email||''))}" placeholder="e-mail(s) para faturamento" aria-label="E-mail da agência ${esc(c.nome)}">`:''}${t==='cavalo'||t==='carreta'?['sludge','slop'].map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
-    <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">${delKey==='cad:'+c.id?'Remover?':'×'}</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
+    <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">×</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
   +`<div class="card cad"><h3>Responsável pelo faturamento</h3><p class="meta" style="margin:-4px 0 10px">Quem cuida das tarefas na aba Faturamento.</p>
   <div class="add"><input data-k="resp" value="${esc(val('resp',resp()))}" aria-label="Responsável"><button class="btn sm" data-a="resp">Salvar</button></div>
   <h3 style="margin-top:14px">Quem emite a NF</h3><p class="meta" style="margin:-4px 0 10px">Nome e e-mail usados no pedido de faturamento da NF.</p>
@@ -813,7 +848,7 @@ document.addEventListener('click',async e=>{
   if(a==='exportar'){exportar();return}
   if(a==='eqst'){const em=b.dataset.e,st=b.dataset.s;const {error}=await sb.from('equipe').update({status:st}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();msg(st==='ativo'?'Acesso liberado.':'Pedido recusado.');return}
   if(a==='eqtg'){const em=b.dataset.e,c=b.dataset.c,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({[c]:!p[c]}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
-  if(a==='eqbloq'){const em=b.dataset.e;dois('eq:'+em,async()=>{const {error}=await sb.from('equipe').update({status:'bloqueado',admin:false,caixa:false}).eq('email',em);if(error){msg('Não foi possível bloquear.',true);return}await carregaEquipe();msg('Acesso bloqueado.')});return}
+  if(a==='eqbloq'){const em=b.dataset.e,pp=equipe.find(z=>z.email===em);confirmaSenha('Bloquear acesso',`${pp?.nome||em} (${em}) perde o acesso ao app. Dá para liberar de novo depois em "Bloqueados / recusados".`,'Bloquear',async()=>{const {error}=await sb.from('equipe').update({status:'bloqueado',admin:false,caixa:false}).eq('email',em);if(error){msg('Não foi possível bloquear.',true);return}await carregaEquipe();msg('Acesso bloqueado.')});return}
   if(a==='add'){const t=b.dataset.t,n=String(val('add:'+t)).trim();if(!n){msg('Digite um nome.',true);return}
     const nome=ehPlaca(t)?n.toUpperCase().replace(/\s+/g,''):n;if(cadL(t).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){msg('Já está cadastrado.',true);return}
     delete draft['add:'+t];grava('cad',{id:t+'_'+novoId(),tipo:t,nome,ops:[]});return}
@@ -826,7 +861,8 @@ document.addEventListener('click',async e=>{
   if(a==='cfgset'){const c=b.dataset.c,k2=b.dataset.k2,v=String(val(k2,cfgDoc()[c]||'')).trim();delete draft[k2];grava('cad',{...cfgDoc(),[c]:v});msg('Salvo.');return}
   if(a==='nfq'){const n=String(val('nfq',nfQuem())).trim()||'Vanessa';delete draft.nfq;grava('cad',{...cfgDoc(),nfQuem:n});msg('Nome salvo.');return}
   if(a==='op'){const x=R.cad.find(z=>z.id===id);if(!x)return;const o=x.ops||[],m=b.dataset.m;grava('cad',{...x,ops:o.includes(m)?o.filter(z=>z!==m):[...o,m]});return}
-  if(a==='delcad'){dois('cad:'+id,()=>apaga('cad',id));return}
+  if(a==='delcad'){const x=R.cad.find(z=>z.id===id);if(!x)return;const rot={motorista:'motorista',ajudante:'ajudante',cavalo:'placa de cavalo',placa:'placa de cavalo',carreta:'placa de carreta / tanque',bau:'placa de caminhão baú',porto:'porto',agencia:'agência'}[x.tipo]||'cadastro';
+    confirmaSenha('Remover cadastro',`Remover ${rot} "${x.nome}"? As coletas antigas continuam com esse nome.`,'Remover',async()=>{apaga('cad',id);msg(`"${x.nome}" removido.`)});return}
   if(a==='conf'){if(id.startsWith('col:')){const r=R.coletas.find(z=>z.id===id.slice(4));if(r)grava('coletas',{...r,cashConf:b.checked})}else{const x=R.caixa.find(z=>z.id===id);if(x)grava('caixa',{...x,conferido:b.checked})}return}
   if(a==='delcx'){dois('cx:'+id,()=>{apaga('caixa',id);msg('Lançamento excluído.')});return}
   const r=R.coletas.find(x=>x.id===id);if(!r)return;
