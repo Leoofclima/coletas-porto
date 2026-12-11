@@ -360,6 +360,9 @@ input[type=file]{padding:10px;min-height:auto}
 .it b{flex:1 1 140px;font-weight:600}
 .op{min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
 .op.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.nomeEd{background:none;border:0;padding:4px 0;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer;border-bottom:1.5px dashed var(--line);min-height:36px;flex:1 1 140px}
+.nomeEd:hover,.nomeEd:focus-visible{color:var(--g);border-bottom-color:var(--g)}
+.edrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%}.edrow input{flex:1 1 180px;min-height:44px}
 .it .mini{flex:2 1 220px;min-height:42px;font-size:15px}
 .x{min-height:40px;min-width:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);cursor:pointer;font-weight:700}
 </style>
@@ -732,10 +735,27 @@ const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3>
   ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
   :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
 
+/* ---------- edição de nomes (admin) ---------- */
+let editCad=null,editEq=null;
+function nomeCad(c,t){const id=esc(c.id);
+  if(adm&&editCad===c.id)return `<span class="edrow"><input data-k="en:${id}" data-en="${id}" value="${esc(val('en:'+c.id,c.nome))}" aria-label="Novo nome"${ehPlaca(t)?' autocapitalize="characters"':''}><button class="btn sm" data-a="svcad" data-id="${id}">Salvar</button><button class="btn sec sm" data-a="cxcad">Cancelar</button></span>`;
+  return adm?`<button class="nomeEd" data-a="edcad" data-id="${id}" title="Toque para editar">${esc(c.nome)}</button>`:`<b>${esc(c.nome)}</b>`}
+function salvaCad(id){const x=R.cad.find(z=>z.id===id);if(!x)return;let n=String(val('en:'+id,x.nome)).trim().replace(/\s+/g,' ');
+  if(ehPlaca(x.tipo==='placa'?'cavalo':x.tipo))n=n.toUpperCase().replace(/[\s-]+/g,'');
+  if(!n){msg('O nome não pode ficar vazio.',true);return}
+  const tipo=x.tipo==='placa'?'cavalo':x.tipo;
+  if(cadL(tipo).some(z=>z.id!==id&&String(z.nome).toLowerCase()===n.toLowerCase())){msg('Já existe um cadastro com esse nome.',true);return}
+  delete draft['en:'+id];editCad=null;if(n!==x.nome){grava('cad',{...x,nome:n});msg('Nome atualizado. As coletas antigas mantêm o nome antigo.')}else render()}
+async function salvaEq(email){const p=equipe.find(z=>z.email===email);if(!p)return;const n=String(val('eqn:'+email,p.nome||'')).trim().replace(/\s+/g,' ');
+  delete draft['eqn:'+email];editEq=null;if(n===(p.nome||'')){render();return}
+  const {error}=await sb.from('equipe').update({nome:n||null}).eq('email',email);if(error){msg('Não foi possível salvar o nome.',true);render();return}
+  await carregaEquipe();msg('Nome atualizado.')}
+
 /* ---------- cadastros ---------- */
 const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['cavalo','Placas de cavalo (sludge / slop)','Ex.: ABC1D23'],['carreta','Placas de carreta / tanque (sludge / slop)','Ex.: DEF4G56'],['bau','Placas de caminhão baú (garbage)','Ex.: GHI7J89'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
 function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
-    const nm=p=>`<b style="overflow-wrap:anywhere;flex:1 1 180px">${esc(p.nome||p.email||'(sem e-mail)')}${p.email===meEmail?' (você)':''}${p.nome?`<br><span class="meta" style="font-weight:400">${esc(p.email)}</span>`:''}</b>`;
+    const nm=p=>editEq===p.email?`<span class="edrow" style="flex:1 1 240px"><input data-k="eqn:${esc(p.email)}" data-eqn="${esc(p.email)}" value="${esc(val('eqn:'+p.email,p.nome||''))}" placeholder="Nome" aria-label="Nome"><button class="btn sm" data-a="sveq" data-e="${esc(p.email)}">Salvar</button><button class="btn sec sm" data-a="cxcad">Cancelar</button></span>`
+      :`<span style="overflow-wrap:anywhere;flex:1 1 180px"><button class="nomeEd" data-a="edeq" data-e="${esc(p.email)}" title="Toque para editar o nome">${esc(p.nome||p.email||'(sem e-mail)')}</button>${p.email===meEmail?' <b>(você)</b>':''}${p.nome?`<br><span class="meta">${esc(p.email)}</span>`:''}</span>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
     <p class="meta" style="margin:-4px 0 10px">Quem cria uma conta no site aparece aqui. Libere quem é da equipe.</p>
@@ -746,7 +766,7 @@ function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.
     ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='cavalo'||t==='carreta'?'<p class="meta" style="margin:-4px 0 10px">Se uma placa só trabalha com sludge ou só com slop, marque aqui. Sem marcação, aparece nas duas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${ehPlaca(t)?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
-  ${L.map(c=>{const id=esc(c.id);return `<div class="it"><b>${esc(c.nome)}</b>${t==='agencia'?`<input class="mini" type="email" multiple data-k="ae:${id}" data-ae="${id}" value="${esc(val('ae:'+c.id,c.email||''))}" placeholder="e-mail(s) para faturamento" aria-label="E-mail da agência ${esc(c.nome)}">`:''}${t==='cavalo'||t==='carreta'?['sludge','slop'].map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
+  ${L.map(c=>{const id=esc(c.id);return `<div class="it">${nomeCad(c,t)}${t==='agencia'?`<input class="mini" type="email" multiple data-k="ae:${id}" data-ae="${id}" value="${esc(val('ae:'+c.id,c.email||''))}" placeholder="e-mail(s) para faturamento" aria-label="E-mail da agência ${esc(c.nome)}">`:''}${t==='cavalo'||t==='carreta'?['sludge','slop'].map(m=>`<button class="op${(c.ops||[]).includes(m)?' on':''}" data-a="op" data-id="${id}" data-m="${m}" aria-pressed="${(c.ops||[]).includes(m)}">${MAT[m]}</button>`).join(''):''}
     <button class="x" data-a="delcad" data-id="${id}" aria-label="Remover ${esc(c.nome)}">${delKey==='cad:'+c.id?'Remover?':'×'}</button></div>`}).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div>`}).join('')
   +`<div class="card cad"><h3>Responsável pelo faturamento</h3><p class="meta" style="margin:-4px 0 10px">Quem cuida das tarefas na aba Faturamento.</p>
   <div class="add"><input data-k="resp" value="${esc(val('resp',resp()))}" aria-label="Responsável"><button class="btn sm" data-a="resp">Salvar</button></div>
@@ -768,6 +788,8 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
+document.addEventListener('keydown',e=>{const t=e.target,en=t.dataset?.en,eq=t.dataset?.eqn;if(!en&&!eq)return;
+  if(e.key==='Enter'){e.preventDefault();en?salvaCad(en):salvaEq(eq)}else if(e.key==='Escape'){delete draft[t.dataset.k];editCad=null;editEq=null;render()}});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset?.c;if(t.dataset?.k)draft[t.dataset.k]=t.value;if(!c)return;const r=R.coletas.find(x=>x.id===t.dataset.id);if(!r)return;
   const v=c==='valor'?num(t.value):t.value.trim();delete draft[t.dataset.k];if((r.fat?.[c]??'')===v)return;grava('coletas',{...r,fat:{...r.fat,[c]:v}})});
 document.addEventListener('change',e=>{const ae=e.target.dataset?.ae;if(ae){const x=R.cad.find(z=>z.id===ae);const v=e.target.value.trim();delete draft['ae:'+ae];if(x&&(x.email||'')!==v){grava('cad',{...x,email:v});msg('E-mail da agência salvo.')}return}
@@ -796,6 +818,11 @@ document.addEventListener('click',async e=>{
     const nome=ehPlaca(t)?n.toUpperCase().replace(/\s+/g,''):n;if(cadL(t).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){msg('Já está cadastrado.',true);return}
     delete draft['add:'+t];grava('cad',{id:t+'_'+novoId(),tipo:t,nome,ops:[]});return}
   if(a==='resp'){const n=String(val('resp',resp())).trim()||'Iuri';delete draft.resp;grava('cad',{...cfgDoc(),respFat:n});msg('Responsável salvo.');return}
+  if(a==='edcad'){editCad=id;editEq=null;render();setTimeout(()=>{const el=document.querySelector(`[data-en="${CSS.escape(id)}"]`);el?.focus();el?.select()},0);return}
+  if(a==='svcad'){salvaCad(id);return}
+  if(a==='cxcad'){if(editCad)delete draft['en:'+editCad];if(editEq)delete draft['eqn:'+editEq];editCad=null;editEq=null;render();return}
+  if(a==='edeq'){editEq=b.dataset.e;editCad=null;render();setTimeout(()=>{const el=document.querySelector(`[data-eqn="${CSS.escape(b.dataset.e)}"]`);el?.focus();el?.select()},0);return}
+  if(a==='sveq'){salvaEq(b.dataset.e);return}
   if(a==='cfgset'){const c=b.dataset.c,k2=b.dataset.k2,v=String(val(k2,cfgDoc()[c]||'')).trim();delete draft[k2];grava('cad',{...cfgDoc(),[c]:v});msg('Salvo.');return}
   if(a==='nfq'){const n=String(val('nfq',nfQuem())).trim()||'Vanessa';delete draft.nfq;grava('cad',{...cfgDoc(),nfQuem:n});msg('Nome salvo.');return}
   if(a==='op'){const x=R.cad.find(z=>z.id===id);if(!x)return;const o=x.ops||[],m=b.dataset.m;grava('cad',{...x,ops:o.includes(m)?o.filter(z=>z!==m):[...o,m]});return}
