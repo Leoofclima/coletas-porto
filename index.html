@@ -72,7 +72,7 @@ body:not(.fora) #auth{display:none}
   <div class="hr"><span class="st" id="st"><i></i><span id="stTxt">Conectando…</span></span>
     <span id="quem" hidden><button class="av" id="avBtn" type="button" aria-label="Minha conta" aria-expanded="false" aria-controls="contaMenu">··</button></span></div>
 </div>
-<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="sair" type="button">Sair</button></div>
+<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="menuPush" type="button" data-a="push">Ativar notificações</button><button class="btn sec sm" id="sair" type="button">Sair</button></div>
 </header>
 <nav class="tabs" aria-label="Seções"><div class="in">
   <a href="#nova" id="t-nova"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Nova</a>
@@ -175,6 +175,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .acts .btn:first-child{flex:1 1 200px}
 body.campo nav.tabs{display:none}
+.pushB{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--g);border-radius:14px;padding:14px;margin:4px 0 14px;box-shadow:inset 4px 0 0 var(--g)}
+.pushB p{margin:0;flex:1 1 220px}.pushB .acts{margin:0}
 .eqL{display:grid;gap:8px;margin-top:10px}
 .eqI{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .eqI.eu{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
@@ -188,6 +190,7 @@ body.campo nav.tabs{display:none}
 .mini2:last-child{border-bottom:0}
 </style>
 <main class="wrap">
+<div class="pushB" id="pushB" hidden></div>
 <section class="view" id="v-nova">
 <form id="form" novalidate>
   <h2 id="fTitle">Início de coleta</h2>
@@ -918,13 +921,20 @@ async function confereSub(){if(!pushOk)return;try{const reg=await navigator.serv
   if(sub){const j=sub.toJSON();await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth})}render()}catch(e){}}
 async function alternaPush(){try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(sub){await sb.from('col_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();pushOn=false;render();msg('Notificações desativadas neste aparelho.');return}
-  const perm=await Notification.requestPermission();if(perm!=='granted'){msg('O navegador bloqueou as notificações. Libere nas configurações do site.',true);return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){msg(perm==='denied'?'As notificações estão bloqueadas para este site. Libere nas configurações do navegador (ícone do cadeado ao lado do endereço) e tente de novo.':'Notificações não ativadas.',true);return}
   const r=await fetch(SB_URL+'/functions/v1/coletas-push');const {publicKey}=await r.json();
   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)});
   const j=sub.toJSON();const {error}=await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth});
   if(error){msg('Não foi possível ativar: '+error.message,true);return}pushOn=true;render();msg('Notificações ativadas neste aparelho.')}
   catch(e){msg('Não foi possível ativar as notificações neste aparelho.',true)}}
-const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">${campo?'Aviso no celular quando o supervisor abrir uma coleta e quando ela for finalizada, para você informar a saída.':'Aviso no celular quando surgir uma tarefa de faturamento e, todo dia às 9h, quando houver pagamento para checar.'}</p>
+const pushTxt=()=>campo?'Receba um aviso quando o supervisor abrir uma coleta e quando ela for finalizada, para informar sua saída.':'Receba um aviso quando surgir uma tarefa de faturamento e quando houver pagamento para checar.';
+const pushNao=()=>{try{return +localStorage.getItem('coletas.pushNao')>Date.now()}catch(e){return false}};
+function rPushB(){const el=$('#pushB');if(!el)return;const mb=$('#menuPush');
+  if(mb){mb.hidden=!pushOk;mb.textContent=pushOn?'Desativar notificações':'Ativar notificações'}
+  const ver=db&&!pushOn&&!pushNao()&&(pushOk||(ehIOS&&!instalado));el.hidden=!ver;if(!ver)return;
+  el.innerHTML=pushOk?`<p><b>Ative as notificações neste aparelho.</b><br><span class="meta">${pushTxt()}</span></p><div class="acts"><button class="btn sm" data-a="push">Ativar</button><button class="btn sec sm" data-a="pushNao">Agora não</button></div>`
+    :`<p><b>Quer receber avisos no iPhone?</b><br><span class="meta">Toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app pelo ícone e ative as notificações.</span></p><div class="acts"><button class="btn sec sm" data-a="pushNao">Agora não</button></div>`}
+const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">${pushTxt()}</p>
   ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
   :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
 
@@ -991,7 +1001,7 @@ function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.
   <div class="add"><input type="email" multiple data-k="ccp" value="${esc(val('ccp',cfgDoc().ccPadrao||''))}" placeholder="Cópia (CC) padrão, opcional" aria-label="Cópia padrão"><button class="btn sm" data-a="cfgset" data-c="ccPadrao" data-k2="ccp">Salvar</button></div></div>`}
 
 /* ---------- render e eventos ---------- */
-function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selectionStart;
+function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selectionStart;rPushB();
   const dl=a2=>uniq(a2).map(v=>`<option value="${esc(v)}">`).join('');
   
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
@@ -1024,7 +1034,8 @@ document.addEventListener('click',async e=>{
   if(a==='fechar'){abertos.delete(id);render();return}
   if(a==='editar'){editar(id);return}
   if(a==='mais'){lim+=60;render();return}
-  if(a==='push'){alternaPush();return}
+  if(a==='push'){$('#contaMenu').hidden=true;alternaPush();return}
+  if(a==='pushNao'){try{localStorage.setItem('coletas.pushNao',String(Date.now()+7*864e5))}catch(e){}render();return}
   if(a==='exportar'){exportar();return}
   if(a==='eqst'){const em=b.dataset.e,st=b.dataset.s;const {error}=await sb.from('equipe').update({status:st}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();msg(st==='ativo'?'Acesso liberado.':'Pedido recusado.');return}
   if(a==='eqtg'){const em=b.dataset.e,c=b.dataset.c,p=equipe.find(x=>x.email===em);if(!p)return;const {error}=await sb.from('equipe').update({[c]:!p[c]}).eq('email',em);if(error){msg('Não foi possível alterar.',true);return}await carregaEquipe();return}
