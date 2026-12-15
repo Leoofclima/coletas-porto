@@ -520,7 +520,7 @@ const osTag=r=>`<span class="os">${r.numero?'OS '+osN(r):'OS aguardando envio'}<
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
 let R={coletas:[],cad:[],caixa:[],part:[]},remote={coletas:[],cad:[],caixa:[]},remoteP=[];
-let meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
+let carregou=false,meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
 let db=null,meId='',dono=false,adm=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
 let sel={mot:'',aj:[],cav:'',car:'',bau:''},openPick=null;
 const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
@@ -682,7 +682,7 @@ function rCampo(){const ab=R.coletas.filter(r=>r.status==='andamento').sort((a,b
     ${eu.saida||edP===eu.id?eqBloco(r,p=>p.email===meEmail):`${eqBloco(r,()=>false)}<div class="pform"><div class="f"><label>Seu horário de saída da base *</label><input type="datetime-local" data-k="ss|${esc(eu.id)}" value="${esc(val('ss|'+eu.id,loc(Date.now())))}"></div><button class="btn" data-a="svSaida" data-id="${esc(eu.id)}" style="width:100%">Salvar saída</button></div>`}</article>`};
   $('#campoList').innerHTML=
     (sai.length?`<h3 class="campoH">Informe sua saída (${sai.length})</h3>${sai.map(cartaoS).join('')}`:'')
-    +`<h3 class="campoH">Coletas abertas${ab.length?` (${ab.length})`:''}</h3>${ab.length?ab.map(cartaoA).join(''):'<p class="vazio">Nenhuma coleta aberta agora. Quando o supervisor abrir uma, ela aparece aqui.</p>'}`
+    +`<h3 class="campoH">Coletas abertas${ab.length?` (${ab.length})`:''}</h3>${ab.length?ab.map(cartaoA).join(''):!carregou?'<p class="vazio">Carregando…</p>':'<p class="vazio">Nenhuma coleta aberta agora. Quando o supervisor abrir uma, ela aparece aqui.</p>'}`
     +(min.length?`<h3 class="campoH">Minhas coletas (30 dias)</h3><div class="card">${min.map(r=>{const p=minha(r.id),hh=p.chegada&&p.saida?Math.round((ms(p.saida)-ms(p.chegada))/6e4):null;
       return `<div class="mini2"><span><b>${esc(r.navio)}</b><br><span class="meta">${fmtD(r.inicio)} · ${esc(r.porto)}${r.status==='cancelada'?' · cancelada':''}</span></span><span style="text-align:right">${p.chegada?fmt(ms(p.chegada)).split(', ')[1]||fmt(ms(p.chegada)):'—'} a ${p.saida?fmt(ms(p.saida)).split(', ')[1]||fmt(ms(p.saida)):'—'}${hh!=null?`<br><span class="meta">${Math.floor(hh/60)} h ${pad(hh%60)} min</span>`:''}</span></div>`}).join('')}</div>`:'')
     +`<div style="margin-top:22px">${pushCard()}</div>`}
@@ -702,7 +702,7 @@ function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>
     :cancelAb.has(r.id)?`<div class="cancelf"><div class="f" style="margin-bottom:12px"><label>Motivo do cancelamento *</label><textarea ${k('mc')} placeholder="Ex.: navio desatracou antes da coleta">${esc(val('mc:'+r.id))}</textarea></div>
       <div class="acts"><button class="btn" style="background:var(--red);color:#fff" data-a="confCancel" data-id="${id}">Confirmar cancelamento</button><button class="btn sec" data-a="fechaCancel" data-id="${id}">Voltar</button></div></div>`
     :`<div class="acts" style="margin-top:14px">${sup?`<button class="btn" data-a="finalizar" data-id="${id}">Finalizar coleta</button>`:''}<button class="btn sec" data-a="editar" data-id="${id}">Editar</button>${sup?`<button class="btn red" data-a="cancelar" data-id="${id}">Cancelar coleta</button>`:''}</div>`}</article>`}).join('')
-  :`<p class="vazio">Nenhuma coleta em andamento. Ao abrir uma coleta, ela aparece aqui até ser finalizada.</p>`}
+  :!carregou?'<p class="vazio">Carregando…</p>':`<p class="vazio">Nenhuma coleta em andamento. Ao abrir uma coleta, ela aparece aqui até ser finalizada.</p>`}
 
 /* ---------- faturamento ---------- */
 const cfgDoc=()=>R.cad.find(c=>c.id==='config')||{id:'config',tipo:'config'};
@@ -808,7 +808,7 @@ function rFat(){const fx=R.coletas.filter(r=>r.negociacao==='faturado'&&r.fat&&r
     <div class="acts" style="margin-top:12px">${e.mail?`<button class="btn ${mailId===r.id?'sec ':''}sm" data-a="mail" data-id="${id}">${mailId===r.id?'Fechar e-mail':'Enviar e-mail'}</button>`:''}${e.acts.map(([t,to,st],k)=>`<button class="btn ${e.mail||k?'sec ':''}sm" data-a="etapa" data-id="${id}" data-to="${to}" data-st="${st}">${esc(t)}</button>`).join('')}</div>
     ${mailId===r.id&&e.mail?compositor(r,e):''}
     ${ANT[e.s]?`<div style="margin-top:8px"><button class="lnk" data-a="voltaEtapa" data-id="${id}">Voltar uma etapa</button></div>`:''}</article>`}).join('')
-  :`<p class="vazio">${finS==='fazer'?'Nenhuma tarefa agora. Coletas marcadas como Faturado entram aqui assim que são iniciadas.':finS==='aguardando'?'Nada aguardando resposta.':'Nenhum navio concluído ainda.'}</p>`}
+  :!carregou?'<p class="vazio">Carregando…</p>':`<p class="vazio">${finS==='fazer'?'Nenhuma tarefa agora. Coletas marcadas como Faturado entram aqui assim que são iniciadas.':finS==='aguardando'?'Nada aguardando resposta.':'Nenhum navio concluído ainda.'}</p>`}
 
 /* ---------- caixa (só quem tem permissão) ---------- */
 const pendCx=()=>R.coletas.filter(r=>r.negociacao==='cash'&&!r.cashLancado&&r.status!=='cancelada').sort((a,b)=>a.inicio-b.inicio);
@@ -850,7 +850,7 @@ function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='
     ${histAb.has(r.id)?`<div class="logbox"><h4>Registro</h4>${logHtml(r.id)}</div>`:''}
     <div class="acts">${r.status==='cancelada'?(sup?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:''):`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}${sup?`<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button>`:''}</div></details>`}).join('')
     +(L.length>lim?`<div class="acts"><button class="btn sec" data-a="mais">Mostrar mais (${L.length-lim})</button></div>`:'')
-  :`<p class="vazio">${histS==='canceladas'?'Nenhuma coleta cancelada.':R.coletas.length?'Nenhuma coleta encontrada.':'Nenhuma coleta registrada ainda.'}</p>`}
+  :!carregou?'<p class="vazio">Carregando…</p>':`<p class="vazio">${histS==='canceladas'?'Nenhuma coleta cancelada.':R.coletas.length?'Nenhuma coleta encontrada.':'Nenhuma coleta registrada ainda.'}</p>`}
 
 /* ---------- registro de ações ---------- */
 const logs={};let ultimas=null;
@@ -1126,31 +1126,38 @@ let meEmail='',equipe=[],canal=null,iniciado=false;
 const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
 const aMsg=(t,ok)=>{const m=$('#authMsg');m.textContent=t;m.className=ok?'ok':'err'};
 async function carregaEquipe(){if(!adm)return;const {data,error}=await sb.from('equipe').select('email,nome,admin,caixa,status,funcao,criado_em').order('criado_em');if(!error){equipe=data||[];render()}}
-async function carregaTudo(){let ok=true;
-  for(const c of dono?COLS:['coletas','cad']){const {data,error}=await sb.from(TAB[c]).select('id,dados');if(error){ok=false;continue}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))}
-  const {data:ps,error:pe}=await sb.from('col_participacao').select('*');if(pe)ok=false;else remoteP=ps||[];mergeP();
-  ligado=ok;merge();envia();enviaP();carregaEquipe()}
-async function iniciar(session){if(!valida(session)){tela('aLogin');return}const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
+async function carregaTudo(){let ok=true;const cols=dono?COLS:['coletas','cad'];
+  let rs=[];try{rs=await Promise.all([...cols.map(c=>sb.from(TAB[c]).select('id,dados')),sb.from('col_participacao').select('*'),carregaEquipe()])}catch(e){ligado=false;status();return}
+  cols.forEach((c,i)=>{const {data,error}=rs[i]||{};if(error){ok=false;return}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))});
+  const pr=rs[cols.length]||{};if(pr.error)ok=false;else remoteP=pr.data||[];
+  if(ok)carregou=true;mergeP();ligado=ok;merge();envia();enviaP()}
+function quemSou(u){meId=u.id;meEmail=String(u.email||'').toLowerCase();
   $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
-  meNome=String(u.user_metadata?.nome||'').trim().split(/\s+/)[0]||'';
-  const ini=String(u.user_metadata?.nome||meEmail).trim().split(/[\s@._-]+/).filter(Boolean);$('#avBtn').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase();
-  let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
+  meNome=String(u.user_metadata?.nome||'').trim().split(/\s+/)[0]||'';meNomeFull=String(u.user_metadata?.nome||'').trim()||meEmail.split('@')[0];
+  const ini=String(u.user_metadata?.nome||meEmail).trim().split(/[\s@._-]+/).filter(Boolean);$('#avBtn').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase()}
+function aplicaMembro(eq){adm=!!eq.admin;dono=adm||!!eq.caixa;meFuncao=adm&&!['motorista','ajudante'].includes(eq.funcao)?'supervisor':(eq.funcao||'ajudante');sup=adm||meFuncao==='supervisor';campo=!adm&&['motorista','ajudante'].includes(meFuncao);
+  try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:adm,caixa:!!eq.caixa,funcao:eq.funcao||'ajudante',status:'ativo'}))}catch(e){}
+  db=sb;tela('app');document.body.classList.toggle('campo',campo)}
+function mostraCache(){let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
+  if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];if(Array.isArray(cache.part)&&!remoteP.length)remoteP=cache.part;carregou=true;mergeP();merge()}}
+// abre na hora com o último acesso guardado no aparelho; a conferência com o banco vem logo depois
+let rapido=false;
+function abreRapido(u){if(rapido)return true;quemSou(u);let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
+  if(!(memb&&memb.email===meEmail&&memb.status==='ativo'))return false;rapido=true;aplicaMembro(memb);mostraCache();rota();status();return true}
+async function iniciar(session){if(!valida(session)){tela('aLogin');return}const u=session.user;quemSou(u);
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
+  abreRapido(u);
   let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status,funcao').eq('email',meEmail).maybeSingle();
-  const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro')}catch(e){}$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=meEmail;tela('aSem')};
+  const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.cache')}catch(e){}db=null;rapido=false;R={coletas:[],cad:[],caixa:[],part:[]};remote={coletas:[],cad:[],caixa:[]};remoteP=[];document.body.classList.remove('campo');$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=meEmail;tela('aSem')};
   if(!error&&!eq){const nome=String(u.user_metadata?.nome||'').trim();const r=await sb.from('equipe').insert({email:meEmail,nome:nome||null});
     if(r.error&&!/duplicate/i.test(r.error.message||'')){sem('Não foi possível enviar o pedido','Tente de novo em instantes.');return}
     sem('Pedido de acesso enviado','O administrador precisa liberar seu acesso. Quando ele liberar, toque em Tentar de novo.');return}
   if(error){if(!(memb&&memb.email===meEmail&&memb.status==='ativo')){sem('Sem conexão','Não foi possível conferir seu acesso. Verifique a internet e toque em Tentar de novo.');return}eq=memb}
   if(eq.status==='pendente'){sem('Aguardando liberação','Seu pedido de acesso já foi enviado. Quando o administrador liberar, toque em Tentar de novo.');return}
   if(eq.status==='bloqueado'){sem('Acesso não liberado','Seu acesso foi recusado ou bloqueado pelo administrador.');return}
-  adm=!!eq.admin;dono=adm||!!eq.caixa;meFuncao=adm&&!['motorista','ajudante'].includes(eq.funcao)?'supervisor':(eq.funcao||'ajudante');sup=adm||meFuncao==='supervisor';campo=!adm&&['motorista','ajudante'].includes(meFuncao);
-  meNomeFull=String(u.user_metadata?.nome||'').trim()||meEmail.split('@')[0];
-  try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:adm,caixa:!!eq.caixa,funcao:eq.funcao||'ajudante',status:'ativo'}))}catch(e){}
-  db=sb;tela('app');document.body.classList.toggle('campo',campo);if(!campo)dono=dono;
-  if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];if(Array.isArray(cache.part)&&!remoteP.length)remoteP=cache.part;mergeP();merge()}
+  aplicaMembro(eq);mostraCache();
   rota();status();if(iniciado)return;iniciado=true;
-  await carregaTudo();carregaEquipe();confereSub();
+  await carregaTudo();confereSub();
   canal=sb.channel('coletas-app');
   for(const c of dono?COLS:['coletas','cad'])canal.on('postgres_changes',{event:'*',schema:'public',table:TAB[c]},p=>{
     if(p.eventType==='DELETE'){remote[c]=remote[c].filter(r=>r.id!==p.old?.id)}else if(p.new){const r={...p.new.dados,id:p.new.id};remote[c]=remote[c].filter(x=>x.id!==r.id).concat([r])}merge();
@@ -1188,6 +1195,7 @@ document.addEventListener('click',e=>{if(!$('#contaMenu').hidden&&!e.target.clos
 $('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(valida(session))iniciar(session);else tela('aLogin')});
 let recup=/type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recup=true;tela('aNova')}else if(ev==='SIGNED_OUT'){tela('aLogin')}});
+if(!recup)try{const s0=JSON.parse(guardaLogin.getItem('coletas-porto-auth')||'null');if(valida(s0))abreRapido(s0.user)}catch(e){}
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(recup){tela('aNova');return}if(valida(session))iniciar(session);else tela('aLogin')})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
