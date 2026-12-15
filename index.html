@@ -174,12 +174,24 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .btn.sm{min-height:44px;font-size:15px;padding:0 14px;border-radius:10px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .acts .btn:first-child{flex:1 1 200px}
+body.campo nav.tabs{display:none}
+.eqL{display:grid;gap:8px;margin-top:10px}
+.eqI{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.eqI.eu{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.eqI b{font-size:16px}
+.eqI .btn{flex:none;white-space:nowrap}
+.pform{margin-top:12px;padding:14px;border-radius:12px;background:var(--gl)}
+.pform .f{margin-bottom:12px}
+.prazo{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:light-dark(#fff0dc,#3a2a12);color:var(--warn);margin-top:6px}
+.campoH{font-size:22px;margin:22px 0 10px}
+.mini2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mini2:last-child{border-bottom:0}
 </style>
 <main class="wrap">
 <section class="view" id="v-nova">
 <form id="form" novalidate>
   <h2 id="fTitle">Início de coleta</h2>
-  <p class="lead" id="fLead">O fim da coleta é registrado na aba Em andamento.</p>
+  <p class="lead" id="fLead">Depois de aberta, motoristas e ajudantes marcam no app que participaram e o horário de chegada à base.</p>
   <div class="sec"><fieldset><legend class="sech">Material *</legend><div class="mats">
     <label class="chip"><input type="radio" name="mat" value="sludge"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.3 4 6 7.2 6 10.8a6 6 0 0 1-12 0c0-3.6 2.7-6.8 6-10.8z"/></svg>Sludge</span></label>
     <label class="chip"><input type="radio" name="mat" value="garbage"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1.2 14h11.6L19 6"/><path d="M10 11v5M14 11v5"/></svg>Garbage</span></label>
@@ -188,9 +200,10 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
   <div class="sec"><h4 class="sech">Navio e local</h4>
   <div class="f"><label for="navio">Nome do navio *</label><input id="navio" name="navio" autocomplete="off" autocapitalize="characters"></div>
     <div class="f"><label for="porto">Porto *</label><select id="porto" name="porto"></select><small class="meta" id="h-porto" hidden>Nenhum porto cadastrado. <a href="#cadastros">Cadastrar</a></small></div>
-    <div class="f"><label for="agencia">Agência *</label><select id="agencia" name="agencia"></select><small class="meta" id="h-agencia" hidden>Nenhuma agência cadastrada. <a href="#cadastros">Cadastrar</a></small></div>
+    <div class="f"><label for="pier">Píer / berço</label><input id="pier" name="pier" autocomplete="off" list="dlPier" placeholder="Ex.: 103"><datalist id="dlPier"></datalist></div>
+    <div class="f"><label for="agencia">Agência</label><select id="agencia" name="agencia"></select><small class="meta" id="h-agencia" hidden>Nenhuma agência cadastrada. <a href="#cadastros">Cadastrar</a></small></div>
   </div>
-  <div class="sec"><fieldset><legend class="sech">Negociação *</legend><div class="seg3">
+  <div class="sec"><fieldset><legend class="sech">Negociação</legend><p class="meta" style="margin:-4px 0 10px">Agência e negociação podem ficar para depois, mas são obrigatórias para finalizar.</p><div class="seg3">
     <label class="chip"><input type="radio" name="neg" value="free"><span>Free</span></label>
     <label class="chip"><input type="radio" name="neg" value="cash"><span>In cash</span></label>
     <label class="chip"><input type="radio" name="neg" value="faturado"><span>Faturado</span></label>
@@ -205,13 +218,6 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
     <p class="meta" style="margin:-4px 0 12px" id="fatNota">Cria a tarefa de mandar o e-mail pedindo faturamento.</p>
   </div>
   </div>
-  <div class="sec"><h4 class="sech">Equipe e veículo</h4>
-  <div class="f"><span class="lbl">Motorista *</span><div id="motBox"></div></div>
-  <div class="f"><span class="lbl">Ajudantes</span><div id="ajBox"></div></div>
-  <div class="f" id="cavF"><span class="lbl">Placa do cavalo *</span><div id="cavBox"></div></div>
-  <div class="f" id="carF"><span class="lbl">Placa da carreta / tanque *</span><div id="carBox"></div></div>
-  <div class="f" id="bauF" hidden><span class="lbl">Placa do caminhão baú *</span><div id="bauBox"></div></div>
-  </div>
   <div class="sec"><h4 class="sech">Horário e observações</h4>
   <div class="f"><label for="inicio">Início</label><input type="datetime-local" id="inicio" name="inicio"></div>
   <div id="fimBox" hidden>
@@ -221,7 +227,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
   </div>
   <div class="f"><label for="obs">Observações</label><textarea id="obs" name="obs"></textarea></div>
   </div>
-  <div class="acts barra"><button class="btn" id="fSubmit">Iniciar coleta</button><button type="button" class="btn sec" id="fCancel" hidden>Cancelar edição</button></div>
+  <div class="acts barra"><button class="btn" id="fSubmit">Abrir coleta</button><button type="button" class="btn sec" id="fCancel" hidden>Cancelar edição</button></div>
 </form>
 
 </section>
@@ -239,6 +245,9 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .pr span{font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:8px;padding:2px 10px}
 .fimf{margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--line)}
 </style>
+<section class="view" id="v-campo" hidden>
+  <div id="campoList"></div>
+</section>
 <section class="view" id="v-andamento" hidden>
   <h2>Em andamento</h2>
   <p class="lead">Coletas iniciadas que ainda não foram finalizadas.</p>
@@ -507,7 +516,8 @@ const osN=r=>r&&r.numero?String(r.numero).padStart(4,'0'):'';
 const osTag=r=>`<span class="os">${r.numero?'OS '+osN(r):'OS aguardando envio'}</span>`;
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
-let R={coletas:[],cad:[],caixa:[]},remote={coletas:[],cad:[],caixa:[]};
+let R={coletas:[],cad:[],caixa:[],part:[]},remote={coletas:[],cad:[],caixa:[]},remoteP=[];
+let meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
 let db=null,meId='',dono=false,adm=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
 let sel={mot:'',aj:[],cav:'',car:'',bau:''},openPick=null;
 const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
@@ -515,11 +525,12 @@ let fila=[];try{fila=JSON.parse(localStorage.getItem('coletas.sb.fila')||'[]')}c
 const guarda=()=>{try{localStorage.setItem('coletas.sb.fila',JSON.stringify(fila))}catch(e){}};
 let tm;function msg(t,err){const m=$('#msg');m.textContent=t;m.className='show'+(err?' err':'');clearTimeout(tm);tm=setTimeout(()=>m.className='',3400)}
 function status(){const s=$('#st'),t=$('#stTxt');
-  if(fila.length){s.className='st fila';t.textContent=`${fila.length} ${fila.length>1?'registros aguardando':'registro aguardando'} envio · ficam salvos neste aparelho`}
+  const nf=fila.length+(typeof filaP!=='undefined'?filaP.length:0);
+  if(nf){s.className='st fila';t.textContent=`${nf} ${nf>1?'registros aguardando':'registro aguardando'} envio · ficam salvos neste aparelho`}
   else if(db&&ligado){s.className='st on';t.textContent='Conectado'}
   else if(db){s.className='st';t.textContent=navigator.onLine===false?'Sem internet · registros ficam no aparelho':'Conectando…'}
   else{s.className='st';t.textContent='Conectando…'}}
-function merge(){try{if(meEmail)localStorage.setItem('coletas.sb.cache',JSON.stringify({email:meEmail,coletas:remote.coletas,cad:remote.cad,caixa:dono?remote.caixa:[]}))}catch(e){}
+function merge(){try{if(meEmail)localStorage.setItem('coletas.sb.cache',JSON.stringify({email:meEmail,coletas:remote.coletas,cad:remote.cad,caixa:dono?remote.caixa:[],part:remoteP}))}catch(e){}
   for(const c of COLS){const m=new Map(remote[c].map(r=>[r.id,r]));for(const f of fila)if(f.col===c){f.del?m.delete(f.id):m.set(f.id,f.d)}R[c]=[...m.values()]}render();status()}
 const comTempo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
 let enviando=false;
@@ -550,27 +561,20 @@ const setV=(n,v)=>{const el=F[n];if(el.tagName==='SELECT')el.dataset.want=v||'';
 const pick=(g,list,on,multi,ph)=>{const txt=on.length?on.join(', '):ph;
   return `<button type="button" class="pick" data-p="${g}" aria-expanded="${openPick===g}"><span class="${on.length?'':'ph'}">${esc(txt)}</span></button>${openPick===g?`<div class="menu">${list.map(n=>{const o=on.includes(n);return `<button type="button" class="opt${o?' on':''}${multi?'':' one'}" data-g="${g}" data-v="${esc(n)}" aria-pressed="${o}"><span class="ck">${o?'✓':''}</span>${esc(n)}</button>`}).join('')}${multi?`<button type="button" class="opt fecha" data-p="${g}">Pronto</button>`:''}</div>`:''}`};
 function rChips(){const ags=cadL('agencia').map(x=>x.nome);fillSel('porto',cadL('porto').map(x=>x.nome));fillSel('agencia',ags);fillSel('pagadora',ags);
-  const m=fMats(),mot=uniq([...cadL('motorista').map(x=>x.nome),sel.mot]),aj=uniq([...cadL('ajudante').map(x=>x.nome),...sel.aj]);
-  $('#motBox').innerHTML=mot.length?pick('mot',mot,sel.mot?[sel.mot]:[],false,'Toque para escolher o motorista'):semCad('motorista');
-  $('#ajBox').innerHTML=aj.length?pick('aj',aj,sel.aj,true,'Toque para escolher os ajudantes'):semCad('ajudante');
-  const bau=soBau(m);$('#cavF').hidden=bau;$('#carF').hidden=bau;$('#bauF').hidden=!bau;
-  for(const [g,t,box,ph,vz] of [['cav','cavalo','#cavBox','Toque para escolher o cavalo','cavalo para essa operação'],['car','carreta','#carBox','Toque para escolher a carreta / tanque','carreta / tanque para essa operação'],['bau','bau','#bauBox','Toque para escolher o caminhão baú','caminhão baú']]){
-    const pl=uniq([...placasOk(m,t),sel[g]]);
-    $(box).innerHTML=!m.length?'<p class="meta" style="margin:0">Escolha o material para ver as placas dessa operação.</p>':pl.length?pick(g,pl,sel[g]?[sel[g]]:[],false,ph):semCad(vz)}
-}
+  const dl=$('#dlPier');if(dl)dl.innerHTML=uniq(R.coletas.map(r=>r.pier)).map(v=>`<option value="${esc(v)}">`).join('')}
 function rFimQ(){const m=fMats(),old=editId?R.coletas.find(r=>r.id===editId):null;
   $('#fimQ').innerHTML=m.map(x=>{const q=old?.qtd?.[x]||{};return `<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" name="q_${x}" value="${esc(nfmt(q.q))}" aria-label="Quantidade ${MAT[x]}"><select name="u_${x}" aria-label="Unidade">${UN.map(u=>`<option${u===(q.u||'m³')?' selected':''}>${u}</option>`).join('')}</select></div></div>`}).join('')}
 function toggles(){const n=F.neg.value;$('#cashBox').hidden=n!=='cash';$('#fatBox').hidden=n!=='faturado';$('#pagBox').hidden=F.mesma.checked;$('#fatNota').textContent=`O navio entra no Faturamento com a tarefa de pedir a instrução de faturamento (responsável: ${resp()}).`}
-const campos=['inicio','navio','porto','agencia','pagadora','obs'];
+const campos=['inicio','navio','porto','pier','agencia','pagadora','obs'];
 function salvaRasc(){if(editId)return;const o={mats:fMats(),neg:F.neg.value,mesma:F.mesma.checked,sel};for(const c of campos)o[c]=F[c].value;try{localStorage.setItem('coletas.sb.rasc',JSON.stringify(o))}catch(e){}}
 function resetForm(){F.reset();editId=null;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=loc(Date.now());
-  F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Início de coleta';$('#fLead').textContent='O fim da coleta é registrado na aba Em andamento.';
-  $('#fSubmit').textContent='Iniciar coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
+  F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Abrir coleta';$('#fLead').textContent='Depois de aberta, motoristas e ajudantes marcam no app que participaram e o horário de chegada à base.';
+  $('#fSubmit').textContent='Abrir coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
   let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
   if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=(o.mats||[]).includes(i.value);F.neg.value=o.neg||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
   toggles();rChips()}
 function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();editId=id;
-  for(const c of ['navio','porto','agencia','obs'])setV(c,r[c]);F.inicio.value=loc(r.inicio);
+  for(const c of ['navio','porto','pier','agencia','obs'])setV(c,r[c]);F.inicio.value=loc(r.inicio);
   for(const i of $$('#form input[name=mat]'))i.checked=mats(r).includes(i.value);F.neg.value=r.negociacao||'';
   F.mesma.checked=!r.agenciaPagadora||r.agenciaPagadora===r.agencia;setV('pagadora',F.mesma.checked?'':r.agenciaPagadora);
   sel={mot:r.motorista||'',aj:[...(r.ajudantes||[])],cav:r.bau?'':cavDe(r),car:r.bau?'':carDe(r),bau:r.bau||''};
@@ -583,12 +587,12 @@ F.addEventListener('change',e=>{if(e.target.name==='mat'){const m=fMats();if(sel
 $('#fCancel').addEventListener('click',()=>{const back=editId;resetForm();location.hash=back?'historico':'nova'});
 F.addEventListener('submit',e=>{e.preventDefault();
   const tx=n=>F[n].value.trim(),m=fMats(),neg=F.neg.value,err=[];
-  if(!m.length)err.push('material');if(!tx('navio'))err.push('navio');if(!tx('porto'))err.push('porto');if(!tx('agencia'))err.push('agência');
-  if(!neg)err.push('negociação');if(neg==='faturado'&&!F.mesma.checked&&!tx('pagadora'))err.push('agência que paga');if(!sel.mot)err.push('motorista');if(soBau(m)){if(!sel.bau)err.push('placa do caminhão baú')}else{if(!sel.cav)err.push('placa do cavalo');if(!sel.car)err.push('placa da carreta / tanque')}
+  if(!m.length)err.push('material');if(!tx('navio'))err.push('navio');if(!tx('porto'))err.push('porto');
+  if(neg==='faturado'&&!tx('agencia'))err.push('agência');if(neg==='faturado'&&!F.mesma.checked&&!tx('pagadora'))err.push('agência que paga');
   if(err.length){msg('Falta preencher: '+err.join(', '),true);return}
   const old=editId?R.coletas.find(r=>r.id===editId):null;
   const d={...(old||{}),id:old?.id||novoId(),materiais:m,navio:tx('navio').toUpperCase(),porto:tx('porto'),agencia:tx('agencia'),negociacao:neg,
-    agenciaPagadora:neg==='faturado'?(F.mesma.checked?tx('agencia'):tx('pagadora')):'',motorista:sel.mot,ajudantes:[...sel.aj],cavalo:soBau(m)?'':sel.cav,carreta:soBau(m)?'':sel.car,bau:soBau(m)?sel.bau:'',placas:(soBau(m)?[sel.bau]:[sel.cav,sel.car]).filter(Boolean),
+    agenciaPagadora:neg==='faturado'?(F.mesma.checked?tx('agencia'):tx('pagadora')):'',pier:tx('pier'),supervisor:old?.supervisor||meNomeFull,
     inicio:new Date(F.inicio.value).getTime()||old?.inicio||Date.now(),obs:tx('obs'),status:old?.status||'andamento',criadoPor:old?.criadoPor||meId,criadoEm:old?.criadoEm||Date.now()};
   if(neg==='faturado')d.fat=old?.fat?{...old.fat}:{status:'instrucao',criadaEm:Date.now()};else delete d.fat;
   if(old?.status==='finalizada'){d.fim=new Date(F.fim.value).getTime()||old.fim;d.qtd={};for(const x of m)d.qtd[x]={q:num(F['q_'+x]?.value),u:F['u_'+x]?.value||'m³'}}
@@ -596,20 +600,96 @@ F.addEventListener('submit',e=>{e.preventDefault();
   if(neg==='cash'&&v!==''){d.cashValor=v;d.cashMoeda=F.moeda.value;d.cashLancado=true}
   if(neg!=='cash'){delete d.cashValor;delete d.cashMoeda;d.cashLancado=false}
   grava('coletas',d);
-  msg(old?'Alterações salvas.':neg==='faturado'?`Coleta iniciada. ${d.navio} entrou no Faturamento para ${resp()}.`:'Coleta iniciada. Finalize em Em andamento.');
+  msg(old?'Alterações salvas.':neg==='faturado'?`Coleta aberta. ${d.navio} entrou no Faturamento para ${resp()}. A equipe já pode marcar participação.`:'Coleta aberta. A equipe já pode marcar participação.');
   if(!old)try{localStorage.removeItem('coletas.sb.rasc')}catch(e){}
   resetForm();location.hash=old?'historico':'andamento'});
 
 /* ---------- em andamento ---------- */
-const tagN=r=>`<span class="tag ${r.negociacao==='cash'?'cash':r.negociacao==='free'?'free':''}">${NEG[r.negociacao]||'—'}</span>`;
-const cavDe=r=>r.bau?'':(r.cavalo||(r.placas||[])[0]||''),carDe=r=>r.bau?'':(r.carreta||(r.cavalo?'':(r.placas||[])[1])||'');
-const chipsTxt=r=>`<div class="pr">${matTxt(r).map(p=>`<span>${esc(p)}</span>`).join('')}${r.bau?`<span>Baú ${esc(r.bau)}</span>`:''}${cavDe(r)?`<span>Cavalo ${esc(cavDe(r))}</span>`:''}${carDe(r)?`<span>Carreta ${esc(carDe(r))}</span>`:''}</div>`;
+const tagN=r=>`<span class="tag ${r.negociacao==='cash'?'cash':r.negociacao==='free'?'free':''}">${NEG[r.negociacao]||'A definir'}</span>`;
+const FN={supervisor:'Supervisor',motorista:'Motorista',ajudante:'Ajudante',escritorio:'Escritório'};
+const partsDe=cid=>R.part.filter(p=>p.coleta_id===cid).sort((a,b)=>String(a.chegada||'9').localeCompare(String(b.chegada||'9')));
+const minha=cid=>R.part.find(p=>p.coleta_id===cid&&p.email===meEmail);
+const nomeP=p=>p.nome||String(p.email||'').split('@')[0];
+const ms=t=>t?new Date(t).getTime():0;
+const plDe=(r,k)=>uniq(partsDe(r.id).map(p=>p[k])).join(', ');
+const motDe=r=>{const m=partsDe(r.id).filter(p=>p.funcao==='motorista').map(nomeP);return m.length?m.join(', '):(r.motorista||'')};
+const ajDe=r=>{const a=partsDe(r.id).filter(p=>p.funcao!=='motorista').map(nomeP);return a.length?a:(r.ajudantes||[])};
+const cavDe=r=>plDe(r,'cavalo')||(r.bau?'':(r.cavalo||(r.placas||[])[0]||'')),carDe=r=>plDe(r,'carreta')||(r.bau?'':(r.carreta||(r.cavalo?'':(r.placas||[])[1])||'')),bauDe=r=>plDe(r,'bau')||r.bau||'';
+const placaP=p=>[p.cavalo,p.carreta,p.bau].filter(Boolean).join(' / ');
+const equipeTxt=r=>partsDe(r.id).map(p=>`${nomeP(p)} (${FN[p.funcao]||''}) ${p.chegada?fmt(ms(p.chegada)):'—'} a ${p.saida?fmt(ms(p.saida)):'—'}${placaP(p)?' · '+placaP(p):''}`).join('; ');
+const janela=r=>r.status==='andamento'||(r.status==='finalizada'&&r.finalizadaEm&&Date.now()<=r.finalizadaEm+864e5);
+const prazoFim=r=>(r.finalizadaEm||0)+864e5;
+const isoDe=v=>{const t=new Date(v).getTime();return isFinite(t)?new Date(t).toISOString():null};
+let filaP=[];try{filaP=JSON.parse(localStorage.getItem('coletas.sb.filaP')||'[]')}catch(e){}
+const guardaP=()=>{try{localStorage.setItem('coletas.sb.filaP',JSON.stringify(filaP))}catch(e){}};
+function mergeP(){const m=new Map(remoteP.map(p=>[p.id,p]));for(const f of filaP){if(f.del)m.delete(f.row.id);else m.set(f.row.id,{...(m.get(f.row.id)||{}),...f.row})}R.part=[...m.values()]}
+let enviandoP=false;
+async function enviaP(){if(!db||!filaP.length||enviandoP)return;enviandoP=true;
+  for(const f of [...filaP]){try{const t=sb.from('col_participacao');
+      const {data,error}=await comTempo(f.del?t.delete().eq('id',f.row.id):t.upsert(f.row,{onConflict:'id'}).select().maybeSingle(),12000);
+      if(error){if(error.code&&!/fetch|network|timeout/i.test(error.message||'')){filaP=filaP.filter(x=>x!==f);guardaP();msg(/row-level|42501|permission/i.test((error.code||'')+error.message)?'Não foi possível salvar: o prazo de 24 h terminou ou a coleta não está mais aberta. Fale com o supervisor.':'Não foi possível salvar: '+error.message,true);carregaP();continue}throw error}
+      if(f.del)remoteP=remoteP.filter(p=>p.id!==f.row.id);else if(data)remoteP=remoteP.filter(p=>p.id!==data.id).concat([data]);
+      filaP=filaP.filter(x=>x!==f);guardaP()}catch(e){break}}
+  enviandoP=false;mergeP();render();status()}
+function gravaP(row){filaP=filaP.filter(x=>x.row.id!==row.id);filaP.push({row});guardaP();mergeP();render();enviaP()}
+function apagaP(id){filaP=filaP.filter(x=>x.row.id!==id);filaP.push({row:{id},del:true});guardaP();mergeP();render();enviaP()}
+async function carregaP(){if(!db)return;const {data,error}=await sb.from('col_participacao').select('*');if(!error){remoteP=data||[];mergeP();render()}}
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const placaSel=(r,k,g,cur)=>{const m=mats(r),L=uniq([...placasOk(m,g),cur||'']);return `<select data-k="${k}" aria-label="Placa">${`<option value="">${L.length?'Escolha a placa…':'Nenhuma placa cadastrada'}</option>`}${L.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}</select>`};
+function formP(r,p,novo){const cid=r.id,key=(novo?'n':'e')+':'+(novo?cid:p.id),mot=(p?p.funcao:meFuncao)==='motorista',bau=soBau(mats(r)),fin=r.status==='finalizada';
+  const g=(k,d)=>val(k+'|'+key,d);
+  return `<div class="pform">
+    ${p&&!novo&&p.email!==meEmail?`<p style="margin:0 0 10px"><b>${esc(nomeP(p))}</b> <span class="meta">${FN[p.funcao]||''}</span></p>`:''}
+    <div class="f"><label>Horário de chegada à base *</label><input type="datetime-local" data-k="ch|${key}" value="${esc(g('ch',p?.chegada?loc(ms(p.chegada)):loc(Date.now())))}"></div>
+    ${!novo&&(fin||sup)?`<div class="f"><label>Horário de saída da base${fin?' *':''}</label><input type="datetime-local" data-k="sa|${key}" value="${esc(g('sa',p?.saida?loc(ms(p.saida)):''))}"></div>`:''}
+    ${mot?(bau?`<div class="f"><label>Placa do caminhão baú *</label>${placaSel(r,'pb|'+key,'bau',g('pb',p?.bau||''))}</div>`
+      :`<div class="two"><div class="f"><label>Placa do cavalo *</label>${placaSel(r,'pc|'+key,'cavalo',g('pc',p?.cavalo||''))}</div><div class="f"><label>Placa da carreta / tanque *</label>${placaSel(r,'pt|'+key,'carreta',g('pt',p?.carreta||''))}</div></div>`):''}
+    <div class="acts"><button class="btn" data-a="svP" data-id="${esc(novo?cid:p.id)}" data-novo="${novo?1:''}">${novo?'Confirmar participação':'Salvar'}</button><button class="btn sec" data-a="cxP" data-id="${esc(novo?cid:p.id)}" data-novo="${novo?1:''}">Voltar</button></div></div>`}
+function salvaP(id,novo){const p=novo?null:R.part.find(x=>x.id===id),cid=novo?id:p?.coleta_id,r=R.coletas.find(x=>x.id===cid);if(!r)return;
+  const key=(novo?'n':'e')+':'+id,g=k=>String(val(k+'|'+key,'')).trim(),mot=(p?p.funcao:meFuncao)==='motorista',bau=soBau(mats(r));
+  const ch=isoDe(g('ch')||(p?.chegada?loc(ms(p.chegada)):loc(Date.now())));if(!ch){msg('Informe o horário de chegada à base.',true);return}
+  const row={id:p?.id||uuid(),coleta_id:cid,email:p?.email||meEmail,chegada:ch};
+  if(!novo&&(r.status==='finalizada'||sup)){const sv=(('sa|'+key) in draft)?g('sa'):(p?.saida?loc(ms(p.saida)):'');row.saida=sv?isoDe(sv):null;if(r.status==='finalizada'&&!row.saida&&p?.email===meEmail){msg('Informe o horário de saída da base.',true);return}}
+  if(row.saida&&ms(row.saida)<ms(ch)){msg('A saída não pode ser antes da chegada.',true);return}
+  if(mot){const pc=(('pc|'+key) in draft)?g('pc'):(p?.cavalo||''),pt=(('pt|'+key) in draft)?g('pt'):(p?.carreta||''),pb=(('pb|'+key) in draft)?g('pb'):(p?.bau||'');
+    if(bau){if(!pb){msg('Escolha a placa do caminhão baú.',true);return}Object.assign(row,{bau:pb,cavalo:null,carreta:null})}
+    else{if(!pc||!pt){msg('Escolha a placa do cavalo e a da carreta / tanque.',true);return}Object.assign(row,{cavalo:pc,carreta:pt,bau:null})}}
+  for(const k of Object.keys(draft))if(k.endsWith('|'+key))delete draft[k];
+  novaP.delete(cid);edP=null;gravaP(row);msg(novo?'Participação registrada.':'Salvo.')}
+function salvaSaida(id){const p=R.part.find(x=>x.id===id);if(!p)return;const v=String(val('ss|'+id,loc(Date.now()))).trim(),sa=isoDe(v);
+  if(!sa){msg('Informe o horário de saída.',true);return}if(p.chegada&&ms(sa)<ms(p.chegada)){msg('A saída não pode ser antes da chegada.',true);return}
+  delete draft['ss|'+id];gravaP({id:p.id,coleta_id:p.coleta_id,email:p.email,chegada:p.chegada,saida:sa});msg('Horário de saída registrado.')}
+function eqBloco(r,corrige){const P=partsDe(r.id);
+  if(!P.length)return `<p class="meta" style="margin:10px 0 0">Ninguém marcou participação ainda.</p>`;
+  return `<div class="eqL">${P.map(p=>edP===p.id?formP(r,p,false):`<div class="eqI${p.email===meEmail?' eu':''}"><span><b>${esc(nomeP(p))}</b>${p.email===meEmail?' (você)':''} <span class="meta">· ${FN[p.funcao]||''}</span><br><span class="meta">Chegada ${p.chegada?fmt(ms(p.chegada)):'—'} · Saída ${p.saida?fmt(ms(p.saida)):'—'}${placaP(p)?' · '+esc(placaP(p)):''}</span></span>${corrige(p)?`<button class="btn sec sm" data-a="edP" data-id="${esc(p.id)}">Corrigir</button>`:''}</div>`).join('')}</div>`}
+
+/* ---------- tela de motoristas e ajudantes ---------- */
+function rCampo(){const ab=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>b.inicio-a.inicio);
+  const sai=R.coletas.filter(r=>r.status==='finalizada'&&minha(r.id)&&janela(r)).sort((a,b)=>prazoFim(a)-prazoFim(b));
+  const ja=new Set([...ab,...sai].map(r=>r.id)),lim30=Date.now()-30*864e5;
+  const min=R.coletas.filter(r=>!ja.has(r.id)&&minha(r.id)&&r.inicio>=lim30).sort((a,b)=>b.inicio-a.inicio).slice(0,30);
+  const cab=r=>`<div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div><span class="tag">${esc(matTxt(r).join(', ')||'—')}</span></div>
+    <p class="meta">${esc([r.porto,r.pier?'píer '+r.pier:''].filter(Boolean).join(' · '))}${r.supervisor?' · supervisor '+esc(r.supervisor):''}</p>`;
+  const cartaoA=r=>{const eu=minha(r.id),id=esc(r.id);
+    return `<article class="card">${cab(r)}<p class="meta">Aberta em ${fmt(r.inicio)}</p>${eqBloco(r,p=>p.email===meEmail)}
+    ${eu?(edP===eu.id?'':`<div class="acts" style="margin-top:12px"><button class="btn red sm" data-a="sairP" data-id="${esc(eu.id)}">${delKey==='p:'+eu.id?'Toque de novo para sair':'Não participei, sair da coleta'}</button></div>`)
+      :novaP.has(r.id)?formP(r,null,true):`<div class="acts" style="margin-top:12px"><button class="btn" data-a="novaP" data-id="${id}">Participei desta coleta</button></div>`}</article>`};
+  const cartaoS=r=>{const eu=minha(r.id),falta=Math.max(0,prazoFim(r)-Date.now()),h=Math.floor(falta/36e5),mi=Math.floor(falta%36e5/6e4);
+    return `<article class="card">${cab(r)}<p class="meta">Finalizada em ${fmt(r.finalizadaEm)}</p><span class="prazo">Prazo para informar a saída: até ${fmt(prazoFim(r))} (faltam ${h} h ${pad(mi)} min)</span>
+    ${eu.saida||edP===eu.id?eqBloco(r,p=>p.email===meEmail):`${eqBloco(r,()=>false)}<div class="pform"><div class="f"><label>Seu horário de saída da base *</label><input type="datetime-local" data-k="ss|${esc(eu.id)}" value="${esc(val('ss|'+eu.id,loc(Date.now())))}"></div><button class="btn" data-a="svSaida" data-id="${esc(eu.id)}" style="width:100%">Salvar saída</button></div>`}</article>`};
+  $('#campoList').innerHTML=
+    (sai.length?`<h3 class="campoH">Informe sua saída (${sai.length})</h3>${sai.map(cartaoS).join('')}`:'')
+    +`<h3 class="campoH">Coletas abertas${ab.length?` (${ab.length})`:''}</h3>${ab.length?ab.map(cartaoA).join(''):'<p class="vazio">Nenhuma coleta aberta agora. Quando o supervisor abrir uma, ela aparece aqui.</p>'}`
+    +(min.length?`<h3 class="campoH">Minhas coletas (30 dias)</h3><div class="card">${min.map(r=>{const p=minha(r.id),hh=p.chegada&&p.saida?Math.round((ms(p.saida)-ms(p.chegada))/6e4):null;
+      return `<div class="mini2"><span><b>${esc(r.navio)}</b><br><span class="meta">${fmtD(r.inicio)} · ${esc(r.porto)}${r.status==='cancelada'?' · cancelada':''}</span></span><span style="text-align:right">${p.chegada?fmt(ms(p.chegada)).split(', ')[1]||fmt(ms(p.chegada)):'—'} a ${p.saida?fmt(ms(p.saida)).split(', ')[1]||fmt(ms(p.saida)):'—'}${hh!=null?`<br><span class="meta">${Math.floor(hh/60)} h ${pad(hh%60)} min</span>`:''}</span></div>`}).join('')}</div>`:'')
+    +`<div style="margin-top:22px">${pushCard()}</div>`}
+const chipsTxt=r=>`<div class="pr">${matTxt(r).map(p=>`<span>${esc(p)}</span>`).join('')}${bauDe(r)?`<span>Baú ${esc(bauDe(r))}</span>`:''}${cavDe(r)?`<span>Cavalo ${esc(cavDe(r))}</span>`:''}${carDe(r)?`<span>Carreta ${esc(carDe(r))}</span>`:''}</div>`;
 const opts=(arr,s)=>arr.map(o=>`<option value="${esc(o[0]??o)}"${(o[0]??o)===s?' selected':''}>${esc(o[1]??o)}</option>`).join('');
 function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>a.inicio-b.inicio);
   $('#andList').innerHTML=L.length?L.map(r=>{const id=esc(r.id),k=p=>`data-k="${p}:${id}"`;
     return `<article class="card"><div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div>${tagN(r)}</div>
-    <p class="meta">${esc(r.porto)} · agência ${esc(r.agencia)} · início ${fmt(r.inicio)} (${dur(r.inicio)})</p>
-    <p class="meta">Motorista ${esc(r.motorista)}${(r.ajudantes||[]).length?' · Ajudantes: '+esc(r.ajudantes.join(', ')):''}</p>${chipsTxt(r)}
+    <p class="meta">${esc([r.porto,r.pier?'píer '+r.pier:''].filter(Boolean).join(' · '))} · agência ${esc(r.agencia||'a definir')} · aberta ${fmt(r.inicio)} (${dur(r.inicio)})${r.supervisor?' · '+esc(r.supervisor):''}</p>${chipsTxt(r)}
+    <h4 style="margin:14px 0 0;font-size:16px">Equipe (${partsDe(r.id).length})</h4>${eqBloco(r,()=>sup)}
     ${abertos.has(r.id)?`<div class="fimf">
       <div class="f"><label>Término</label><input type="datetime-local" ${k('fim')} value="${esc(val('fim:'+r.id,loc(Date.now())))}"></div>
       ${mats(r).map(x=>`<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" ${k('q_'+x)} value="${esc(val('q_'+x+':'+r.id))}" aria-label="Quantidade ${MAT[x]}"><select ${k('u_'+x)} aria-label="Unidade">${opts(UN,val('u_'+x+':'+r.id,'m³'))}</select></div></div>`).join('')}
@@ -618,8 +698,8 @@ function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>
       <div class="acts"><button class="btn" data-a="concluir" data-id="${id}">Concluir coleta</button><button class="btn sec" data-a="fechar" data-id="${id}">Voltar</button></div></div>`
     :cancelAb.has(r.id)?`<div class="cancelf"><div class="f" style="margin-bottom:12px"><label>Motivo do cancelamento *</label><textarea ${k('mc')} placeholder="Ex.: navio desatracou antes da coleta">${esc(val('mc:'+r.id))}</textarea></div>
       <div class="acts"><button class="btn" style="background:var(--red);color:#fff" data-a="confCancel" data-id="${id}">Confirmar cancelamento</button><button class="btn sec" data-a="fechaCancel" data-id="${id}">Voltar</button></div></div>`
-    :`<div class="acts" style="margin-top:14px"><button class="btn" data-a="finalizar" data-id="${id}">Finalizar coleta</button><button class="btn sec" data-a="editar" data-id="${id}">Editar</button><button class="btn red" data-a="cancelar" data-id="${id}">Cancelar coleta</button></div>`}</article>`}).join('')
-  :`<p class="vazio">Nenhuma coleta em andamento. Ao iniciar uma coleta, ela aparece aqui até ser finalizada.</p>`}
+    :`<div class="acts" style="margin-top:14px">${sup?`<button class="btn" data-a="finalizar" data-id="${id}">Finalizar coleta</button>`:''}<button class="btn sec" data-a="editar" data-id="${id}">Editar</button>${sup?`<button class="btn red" data-a="cancelar" data-id="${id}">Cancelar coleta</button>`:''}</div>`}</article>`}).join('')
+  :`<p class="vazio">Nenhuma coleta em andamento. Ao abrir uma coleta, ela aparece aqui até ser finalizada.</p>`}
 
 /* ---------- faturamento ---------- */
 const cfgDoc=()=>R.cad.find(c=>c.id==='config')||{id:'config',tipo:'config'};
@@ -737,7 +817,7 @@ function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()]
   $('#cxSum').innerHTML=`<div><span>Saldo em caixa</span><b>${money(saldo('BRL'))}</b></div>${usd?`<div><span>Saldo em dólar</span><b>${money(saldo('USD'),'USD')}</b></div>`:''}<div><span>Entradas no mês (R$)</span><b>${money(ent)}</b></div>`;
   const P=pendCx();
   $('#cxPend').innerHTML=P.length?`<div class="card" style="border-color:var(--warn)"><h3 style="font-size:22px">Coletas in cash sem valor (${P.length})</h3><p class="meta" style="margin:2px 0 4px">A equipe não informou o valor destas. Lance aqui para entrarem no caixa.</p>${P.map(r=>{const id=esc(r.id);
-    return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(r.motorista)}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
+    return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(motDe(r)||'—')}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
     <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><select data-k="pm:${id}" aria-label="Moeda">${opts([['BRL','R$'],['USD','US$']],val('pm:'+r.id,r.cashMoeda||'BRL'))}</select><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
   $('#cxMes').innerHTML=ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}"${m===cxMes?' selected':''}>${new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');
   const L=noMes.sort((a,b)=>b.data-a.data);
@@ -755,16 +835,17 @@ $('#cxMes').addEventListener('change',e=>{cxMes=e.target.value;render()});
 /* ---------- histórico ---------- */
 function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='cancelada').length;
   for(const b of $$('#segH button')){b.setAttribute('aria-pressed',b.dataset.s===histS);b.textContent=b.dataset.s==='todas'?`Coletas (${R.coletas.length-nc})`:`Canceladas (${nc})`}
-  const L=R.coletas.filter(r=>(histS==='canceladas')===(r.status==='cancelada')).filter(r=>!q||[osN(r),'os '+osN(r),r.navio,r.porto,r.agencia,r.agenciaPagadora,r.motorista,...(r.ajudantes||[]),cavDe(r),carDe(r),r.bau||''].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.inicio-a.inicio);
+  const L=R.coletas.filter(r=>(histS==='canceladas')===(r.status==='cancelada')).filter(r=>!q||[osN(r),'os '+osN(r),r.navio,r.porto,r.agencia,r.agenciaPagadora,r.pier,motDe(r),...ajDe(r),cavDe(r),carDe(r),bauDe(r)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.inicio-a.inicio);
   $('#histList').innerHTML=L.length?L.slice(0,lim).map(r=>{const id=esc(r.id);
     return `<details class="card hist" data-h="${id}"${histAb.has(r.id)?' open':''}><summary><div>${osTag(r)}<b>${esc(r.navio)}</b><p class="meta">${fmtD(r.inicio)} · ${esc(r.porto)} · ${esc(matTxt(r).join(', '))}</p></div>
     ${r.status==='cancelada'?'<span class="tag cancel">Cancelada</span>':r.status==='andamento'?'<span class="tag cash">Em andamento</span>':r.fat&&stF(r)==='concluido'?'<span class="tag">Concluído</span>':tagN(r)}</summary>
-    <dl class="dl">${r.status==='cancelada'?`<dt>Cancelada em</dt><dd>${fmt(r.canceladaEm)}</dd><dt>Motivo</dt><dd><b>${esc(r.motivoCancel)}</b></dd>`:''}<dt>Início</dt><dd>${fmt(r.inicio)}</dd><dt>Término</dt><dd>${fmt(r.fim)}</dd><dt>Porto</dt><dd>${esc(r.porto)}</dd><dt>Agência</dt><dd>${esc(r.agencia)}</dd>
+    <dl class="dl">${r.status==='cancelada'?`<dt>Cancelada em</dt><dd>${fmt(r.canceladaEm)}</dd><dt>Motivo</dt><dd><b>${esc(r.motivoCancel)}</b></dd>`:''}<dt>Início</dt><dd>${fmt(r.inicio)}</dd><dt>Término</dt><dd>${fmt(r.fim)}</dd><dt>Porto</dt><dd>${esc(r.porto)}${r.pier?' · píer '+esc(r.pier):''}</dd>${r.supervisor?`<dt>Supervisor</dt><dd>${esc(r.supervisor)}</dd>`:''}<dt>Agência</dt><dd>${esc(r.agencia)}</dd>
     <dt>Negociação</dt><dd>${esc(r.fat?'Faturado · '+FS[stF(r)]+' · paga '+r.agenciaPagadora:NEG[r.negociacao]||'—')}</dd>${r.fat?.nf?`<dt>NF</dt><dd>${esc(r.fat.nf)}${r.fat.valor?' · '+esc(money(r.fat.valor)):''}</dd>`:''}
-    <dt>Motorista</dt><dd>${esc(r.motorista)}</dd><dt>Ajudantes</dt><dd>${esc((r.ajudantes||[]).join(', '))||'—'}</dd>${r.bau?`<dt>Caminhão baú</dt><dd>${esc(r.bau)}</dd>`:`<dt>Cavalo</dt><dd>${esc(cavDe(r))||'—'}</dd><dt>Carreta / tanque</dt><dd>${esc(carDe(r))||'—'}</dd>`}
+    ${partsDe(r.id).length?'':`<dt>Motorista</dt><dd>${esc(motDe(r))||'—'}</dd><dt>Ajudantes</dt><dd>${esc(ajDe(r).join(', '))||'—'}</dd>`}${bauDe(r)?`<dt>Caminhão baú</dt><dd>${esc(bauDe(r))}</dd>`:`<dt>Cavalo</dt><dd>${esc(cavDe(r))||'—'}</dd><dt>Carreta / tanque</dt><dd>${esc(carDe(r))||'—'}</dd>`}
     <dt>Material</dt><dd>${esc(matTxt(r).join(', '))}</dd>${r.obs||r.obsFim?`<dt>Observações</dt><dd>${esc([r.obs,r.obsFim].filter(Boolean).join(' / '))}</dd>`:''}</dl>
+    ${partsDe(r.id).length?`<h4 style="margin:4px 0 0;font-size:16px">Equipe e horários</h4>${eqBloco(r,()=>sup)}`:''}
     ${histAb.has(r.id)?`<div class="logbox"><h4>Registro</h4>${logHtml(r.id)}</div>`:''}
-    <div class="acts">${r.status==='cancelada'?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button></div></details>`}).join('')
+    <div class="acts">${r.status==='cancelada'?(sup?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:''):`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}${sup?`<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button>`:''}</div></details>`}).join('')
     +(L.length>lim?`<div class="acts"><button class="btn sec" data-a="mais">Mostrar mais (${L.length-lim})</button></div>`:'')
   :`<p class="vazio">${histS==='canceladas'?'Nenhuma coleta cancelada.':R.coletas.length?'Nenhuma coleta encontrada.':'Nenhuma coleta registrada ainda.'}</p>`}
 
@@ -804,7 +885,7 @@ function rPainel(){const ms=[...new Set([pnMes,hoje().slice(0,7),...R.coletas.ma
   const vol={};for(const r of V.filter(r=>r.status==='finalizada'))for(const m of mats(r)){const q=r.qtd?.[m];if(q&&q.q!==''&&q.q!=null){const k=`${MAT[m]} (${q.u||'m³'})`;vol[k]=(vol[k]||0)+(+q.q||0)}}
   $('#pnMat').innerHTML=barras(Object.entries(vol).sort((a,b)=>b[1]-a[1]),v=>nfmt(Math.round(v*100)/100));
   $('#pnAg').innerHTML=barras(conta(V,r=>r.agencia));
-  $('#pnMot').innerHTML=barras(conta(V,r=>r.motorista));
+  $('#pnMot').innerHTML=barras(conta(V,r=>motDe(r)));
   $('#pnLog').innerHTML=ultimas==null?'<li class="meta">Carregando…</li>':ultimas.length?ultimas.map(l=>logLi(l,true)).join(''):'<li class="meta">Nenhuma ação registrada ainda.</li>';
   // relatório
   const ags=uniq(R.coletas.map(r=>r.agencia));
@@ -819,12 +900,12 @@ async function exportar(){const L=relFiltra();if(!L.length){msg('Nenhuma coleta 
   try{await carregaXLSX()}catch(e){msg('Não foi possível carregar o gerador de Excel. Verifique a internet.',true);return}
   const dh=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
   const linhas=L.map(r=>{const m=mats(r),q=m.length===1?r.qtd?.[m[0]]:null;const o={
-    'OS':r.numero?osN(r):'','Início':dh(r.inicio),'Término':dh(r.fim),'Navio':r.navio||'','Porto':r.porto||'','Agência':r.agencia||'',
+    'OS':r.numero?osN(r):'','Início':dh(r.inicio),'Término':dh(r.fim),'Navio':r.navio||'','Porto':r.porto||'','Píer':r.pier||'','Supervisor':r.supervisor||'','Agência':r.agencia||'',
     'Material':m.map(x=>MAT[x]).join(', '),'Quantidade':q&&q.q!==''&&q.q!=null?+q.q:(m.length>1?matTxt(r).join(', '):''),'Unidade':q?.u||'',
     'Negociação':NEG[r.negociacao]||'','Agência que paga':r.agenciaPagadora||'','Situação':SIT[r.status]||r.status||'',
     'Etapa do faturamento':r.fat?FS[stF(r)]:'','NF':r.fat?.nf||'','Valor faturado (R$)':r.fat?.valor!==''&&r.fat?.valor!=null?+r.fat.valor:'','Pago em':r.fat?.pagoEm?dh(r.fat.pagoEm):''};
     if(dono){o['Valor in cash']=r.cashValor!==''&&r.cashValor!=null?+r.cashValor:'';o['Moeda in cash']=r.negociacao==='cash'?(r.cashMoeda==='USD'?'US$':'R$'):''}
-    Object.assign(o,{'Motorista':r.motorista||'','Ajudantes':(r.ajudantes||[]).join(', '),'Placa do cavalo':cavDe(r),'Placa da carreta / tanque':carDe(r),'Placa do baú':r.bau||'','Motivo do cancelamento':r.motivoCancel||'','Observações':[r.obs,r.obsFim].filter(Boolean).join(' / ')});return o});
+    Object.assign(o,{'Motorista':motDe(r),'Ajudantes':ajDe(r).join(', '),'Equipe e horários (chegada a saída da base)':equipeTxt(r),'Placa do cavalo':cavDe(r),'Placa da carreta / tanque':carDe(r),'Placa do baú':bauDe(r),'Motivo do cancelamento':r.motivoCancel||'','Observações':[r.obs,r.obsFim].filter(Boolean).join(' / ')});return o});
   const ws=XLSX.utils.json_to_sheet(linhas);ws['!cols']=Object.keys(linhas[0]).map(k=>({wch:Math.min(40,Math.max(k.length+2,...linhas.map(l=>String(l[k]??'').length+1)))}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Coletas');XLSX.writeFile(wb,`coletas_${rel.de||'inicio'}_a_${rel.ate||'hoje'}.xlsx`);msg('Planilha baixada.')}
 
@@ -843,7 +924,7 @@ async function alternaPush(){try{const reg=await navigator.serviceWorker.ready;l
   const j=sub.toJSON();const {error}=await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth});
   if(error){msg('Não foi possível ativar: '+error.message,true);return}pushOn=true;render();msg('Notificações ativadas neste aparelho.')}
   catch(e){msg('Não foi possível ativar as notificações neste aparelho.',true)}}
-const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">Aviso no celular quando surgir uma tarefa de faturamento e, todo dia às 9h, quando houver pagamento para checar.</p>
+const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">${campo?'Aviso no celular quando o supervisor abrir uma coleta e quando ela for finalizada, para você informar a saída.':'Aviso no celular quando surgir uma tarefa de faturamento e, todo dia às 9h, quando houver pagamento para checar.'}</p>
   ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
   :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
 
@@ -883,17 +964,18 @@ async function salvaEq(email){const p=equipe.find(z=>z.email===email);if(!p)retu
   await carregaEquipe();msg('Nome atualizado.')}
 
 /* ---------- cadastros ---------- */
-const GRUPOS=[['motorista','Motoristas','Nome do motorista'],['ajudante','Ajudantes','Nome do ajudante'],['cavalo','Placas de cavalo (sludge / slop)','Ex.: ABC1D23'],['carreta','Placas de carreta / tanque (sludge / slop)','Ex.: DEF4G56'],['bau','Placas de caminhão baú (garbage)','Ex.: GHI7J89'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
+const GRUPOS=[['cavalo','Placas de cavalo (sludge / slop)','Ex.: ABC1D23'],['carreta','Placas de carreta / tanque (sludge / slop)','Ex.: DEF4G56'],['bau','Placas de caminhão baú (garbage)','Ex.: GHI7J89'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
 function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
     const nm=p=>editEq===p.email?`<span class="edrow" style="flex:1 1 240px"><input data-k="eqn:${esc(p.email)}" data-eqn="${esc(p.email)}" value="${esc(val('eqn:'+p.email,p.nome||''))}" placeholder="Nome" aria-label="Nome"><button class="btn sm" data-a="sveq" data-e="${esc(p.email)}">Salvar</button><button class="btn sec sm" data-a="cxcad">Cancelar</button></span>`
       :`<span style="overflow-wrap:anywhere;flex:1 1 180px"><button class="nomeEd" data-a="edeq" data-e="${esc(p.email)}" title="Toque para editar o nome">${esc(p.nome||p.email||'(sem e-mail)')}</button>${p.email===meEmail?' <b>(você)</b>':''}${p.nome?`<br><span class="meta">${esc(p.email)}</span>`:''}</span>`;
+    const fnSel=p=>`<select class="mini" data-fn="${esc(p.email)}" aria-label="Função de ${esc(p.nome||p.email)}" style="flex:0 0 150px;min-height:44px;height:44px"${p.email===meEmail?' disabled':''}>${['supervisor','motorista','ajudante','escritorio'].map(f=>`<option value="${f}"${(p.funcao||'ajudante')===f?' selected':''}>${FN[f]}</option>`).join('')}</select>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
     <p class="meta" style="margin:-4px 0 10px">Quem cria uma conta no site aparece aqui. Libere quem é da equipe.</p>
-    ${pend.map(p=>`<div class="it">${nm(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
+    ${pend.map(p=>`<div class="it">${nm(p)}${fnSel(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
     <div class="card cad"><h3>Equipe com acesso (${ativos.length})</h3>
-    <p class="meta" style="margin:-4px 0 10px"><b>Caixa</b>: vê e lança no caixa interno. <b>Admin</b>: vê o caixa e libera acessos.</p>
-    ${ativos.map(p=>`<div class="it">${nm(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">×</button>`}</div>`).join('')}
+    <p class="meta" style="margin:-4px 0 10px"><b>Supervisor</b>: abre e finaliza coletas. <b>Motorista</b> e <b>Ajudante</b>: marcam participação, chegada e saída. <b>Escritório</b>: faturamento, sem abrir coletas. <b>Caixa</b>: vê e lança no caixa interno. <b>Admin</b>: vê o caixa e libera acessos.</p>
+    ${ativos.map(p=>`<div class="it">${nm(p)}${fnSel(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">×</button>`}</div>`).join('')}
     ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='cavalo'||t==='carreta'?'<p class="meta" style="margin:-4px 0 10px">Se uma placa só trabalha com sludge ou só com slop, marque aqui. Sem marcação, aparece nas duas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${ehPlaca(t)?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
@@ -917,13 +999,14 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-cx').textContent=dono?pendCx().length||'':'';
   $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
   $('#c-mais').textContent=((+$('#c-cx').textContent||0)+(+$('#c-cad').textContent||0))||'';
-  if(tab==='nova'){rChips();toggles()}else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
+  if(tab==='nova'){rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
 document.addEventListener('keydown',e=>{const t=e.target,en=t.dataset?.en,eq=t.dataset?.eqn;if(!en&&!eq)return;
   if(e.key==='Enter'){e.preventDefault();en?salvaCad(en):salvaEq(eq)}else if(e.key==='Escape'){delete draft[t.dataset.k];editCad=null;editEq=null;render()}});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset?.c;if(t.dataset?.k)draft[t.dataset.k]=t.value;if(!c)return;const r=R.coletas.find(x=>x.id===t.dataset.id);if(!r)return;
   const v=c==='valor'?num(t.value):t.value.trim();delete draft[t.dataset.k];if((r.fat?.[c]??'')===v)return;grava('coletas',{...r,fat:{...r.fat,[c]:v}})});
+document.addEventListener('change',async e=>{const fe=e.target.dataset?.fn;if(!fe)return;const v=e.target.value;const {error}=await sb.from('equipe').update({funcao:v}).eq('email',fe);if(error){msg('Não foi possível alterar a função.',true);return}await carregaEquipe();msg('Função alterada para '+FN[v]+'.')});
 document.addEventListener('change',e=>{const ae=e.target.dataset?.ae;if(ae){const x=R.cad.find(z=>z.id===ae);const v=e.target.value.trim();delete draft['ae:'+ae];if(x&&(x.email||'')!==v){grava('cad',{...x,email:v});msg('E-mail da agência salvo.')}return}
   const k=e.target.dataset?.anx;if(k){anexos[k]=[...(e.target.files||[])];render()}});
 document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(!h)return;const was=histAb.has(h);
@@ -935,7 +1018,7 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('button[data-g]');if(c){const g=c.dataset.g,v=c.dataset.v;
     if(g==='mot'||g==='cav'||g==='car'||g==='bau'){sel[g]=sel[g]===v?'':v;openPick=null}else{const arr=sel[g];sel[g]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}rChips();salvaRasc();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(a==='finalizar'){abertos.add(id);cancelAb.delete(id);render();return}
+  if(a==='finalizar'){const rr=R.coletas.find(x=>x.id===id);if(rr&&(!rr.agencia||!rr.negociacao)){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}abertos.add(id);cancelAb.delete(id);render();return}
   if(a==='cancelar'){cancelAb.add(id);render();setTimeout(()=>document.querySelector(`[data-k="mc:${CSS.escape(id)}"]`)?.focus(),0);return}
   if(a==='fechaCancel'){cancelAb.delete(id);render();return}
   if(a==='fechar'){abertos.delete(id);render();return}
@@ -962,8 +1045,14 @@ document.addEventListener('click',async e=>{
     confirmaSenha('Remover cadastro',`Remover ${rot} "${x.nome}"? As coletas antigas continuam com esse nome.`,'Remover',async()=>{apaga('cad',id);msg(`"${x.nome}" removido.`)});return}
   if(a==='conf'){if(id.startsWith('col:')){const r=R.coletas.find(z=>z.id===id.slice(4));if(r)grava('coletas',{...r,cashConf:b.checked})}else{const x=R.caixa.find(z=>z.id===id);if(x)grava('caixa',{...x,conferido:b.checked})}return}
   if(a==='delcx'){dois('cx:'+id,()=>{apaga('caixa',id);msg('Lançamento excluído.')});return}
+  if(a==='novaP'){novaP.add(id);render();return}
+  if(a==='edP'){edP=id;render();return}
+  if(a==='cxP'){if(b.dataset.novo)novaP.delete(id);else edP=null;render();return}
+  if(a==='svP'){salvaP(id,!!b.dataset.novo);return}
+  if(a==='svSaida'){salvaSaida(id);return}
+  if(a==='sairP'){dois('p:'+id,()=>{apagaP(id);msg('Você saiu da coleta.')});return}
   const r=R.coletas.find(x=>x.id===id);if(!r)return;
-  if(a==='concluir'){const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
+  if(a==='concluir'){if(!r.agencia||!r.negociacao){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
     for(const x of mats(r))qtd[x]={q:num(g('q_'+x)),u:val('u_'+x+':'+id,'m³')};
     const d={...r,fim,qtd,status:'finalizada',obsFim:String(g('ob')).trim()},cv=num(g('cv'));
     if(r.negociacao==='cash'&&cv!==''){d.cashLancado=true;d.cashValor=cv;d.cashMoeda=val('cm:'+id,'BRL')}
@@ -992,21 +1081,21 @@ for(const el of document.querySelectorAll('[data-r]'))el.addEventListener('chang
 $('#segH').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){histS=s;lim=60;render()}});
 $('#busca').addEventListener('input',e=>{busca=e.target.value;lim=60;render()});
 
-const views=['nova','andamento','faturamento','caixa','historico','painel','cadastros','mais'];
-const TIT={nova:'Nova coleta',andamento:'Em andamento',faturamento:'Faturamento',caixa:'Caixa',historico:'Histórico',painel:'Painel',cadastros:'Cadastros',mais:'Mais'};
+const views=['campo','nova','andamento','faturamento','caixa','historico','painel','cadastros','mais'];
+const TIT={campo:'Coletas',nova:'Nova coleta',andamento:'Em andamento',faturamento:'Faturamento',caixa:'Caixa',historico:'Histórico',painel:'Painel',cadastros:'Cadastros',mais:'Mais'};
 const navDe=t=>['caixa','painel','cadastros','mais'].includes(t)?'mais':t;
 let meNome='';
 const dataHoje=()=>{const t=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
-function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h='nova';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
+function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h=sup?'nova':'andamento';if(campo)h='campo';else if(h==='campo'||(h==='nova'&&!sup&&!editId))h='andamento';if(['cadastros','mais'].includes(h)&&campo)h='campo';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
   for(const v of views)$('#v-'+v).hidden=v!==tab;
   for(const a of $$('nav.tabs a'))a.setAttribute('aria-current',a.id==='t-'+navDe(tab)?'page':'false');
-  $('#hTit').textContent=editId&&tab==='nova'?'Editar coleta':TIT[tab];$('#hSub').textContent=tab==='nova'&&meNome?'Olá, '+meNome:dataHoje();
+  $('#hTit').textContent=editId&&tab==='nova'?'Editar coleta':TIT[tab];$('#hSub').textContent=(tab==='nova'||tab==='campo')&&meNome?'Olá, '+meNome:dataHoje();$('#t-nova').hidden=!sup;
   $('#contaMenu').hidden=true;$('#avBtn').setAttribute('aria-expanded','false');if(novo)scrollTo(0,0);render()}
 addEventListener('hashchange',rota);
 $('#cxData').value=hoje();
 for(const c of COLS)R[c]=fila.filter(f=>f.col===c&&!f.del).map(f=>f.d);
 resetForm();rota();status();
-setInterval(()=>{if(tab==='andamento'&&!abertos.size)render()},60000);
+setInterval(()=>{if((tab==='andamento'&&!abertos.size)||(tab==='campo'&&!novaP.size&&!edP&&!Object.keys(draft).some(k=>k.includes('|'))))render()},60000);
 
 /* ---------- Supabase: login e dados ---------- */
 const SB_URL='https://vglmemknriwynhezzkhk.supabase.co',SB_KEY='sb_publishable_AesO5DCG1p7WtQK9dNqKsw__2KZgnte';
@@ -1025,17 +1114,18 @@ const valida=s=>s&&s.user&&!s.user.is_anonymous&&/@/.test(s.user.email||'')?s:nu
 let meEmail='',equipe=[],canal=null,iniciado=false;
 const tela=(n)=>{document.body.className=n==='app'?'':'fora';for(const x of ['aLogin','aNova','aSem'])$('#'+x).hidden=x!==n;if(n!=='app')scrollTo(0,0)};
 const aMsg=(t,ok)=>{const m=$('#authMsg');m.textContent=t;m.className=ok?'ok':'err'};
-async function carregaEquipe(){if(!adm)return;const {data,error}=await sb.from('equipe').select('email,nome,admin,caixa,status,criado_em').order('criado_em');if(!error){equipe=data||[];render()}}
+async function carregaEquipe(){if(!adm)return;const {data,error}=await sb.from('equipe').select('email,nome,admin,caixa,status,funcao,criado_em').order('criado_em');if(!error){equipe=data||[];render()}}
 async function carregaTudo(){let ok=true;
   for(const c of dono?COLS:['coletas','cad']){const {data,error}=await sb.from(TAB[c]).select('id,dados');if(error){ok=false;continue}remote[c]=(data||[]).map(r=>({...r.dados,id:r.id}))}
-  ligado=ok;merge();envia();carregaEquipe()}
+  const {data:ps,error:pe}=await sb.from('col_participacao').select('*');if(pe)ok=false;else remoteP=ps||[];mergeP();
+  ligado=ok;merge();envia();enviaP();carregaEquipe()}
 async function iniciar(session){if(!valida(session)){tela('aLogin');return}const u=session.user;meId=u.id;meEmail=String(u.email||'').toLowerCase();
   $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
   meNome=String(u.user_metadata?.nome||'').trim().split(/\s+/)[0]||'';
   const ini=String(u.user_metadata?.nome||meEmail).trim().split(/[\s@._-]+/).filter(Boolean);$('#avBtn').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase();
   let cache=null;try{cache=JSON.parse(localStorage.getItem('coletas.sb.cache')||'null')}catch(e){}
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
-  let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status').eq('email',meEmail).maybeSingle();
+  let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status,funcao').eq('email',meEmail).maybeSingle();
   const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro')}catch(e){}$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=meEmail;tela('aSem')};
   if(!error&&!eq){const nome=String(u.user_metadata?.nome||'').trim();const r=await sb.from('equipe').insert({email:meEmail,nome:nome||null});
     if(r.error&&!/duplicate/i.test(r.error.message||'')){sem('Não foi possível enviar o pedido','Tente de novo em instantes.');return}
@@ -1043,17 +1133,22 @@ async function iniciar(session){if(!valida(session)){tela('aLogin');return}const
   if(error){if(!(memb&&memb.email===meEmail&&memb.status==='ativo')){sem('Sem conexão','Não foi possível conferir seu acesso. Verifique a internet e toque em Tentar de novo.');return}eq=memb}
   if(eq.status==='pendente'){sem('Aguardando liberação','Seu pedido de acesso já foi enviado. Quando o administrador liberar, toque em Tentar de novo.');return}
   if(eq.status==='bloqueado'){sem('Acesso não liberado','Seu acesso foi recusado ou bloqueado pelo administrador.');return}
-  adm=!!eq.admin;dono=adm||!!eq.caixa;try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:adm,caixa:!!eq.caixa,status:'ativo'}))}catch(e){}
-  db=sb;tela('app');
-  if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];merge()}
+  adm=!!eq.admin;dono=adm||!!eq.caixa;meFuncao=adm&&!['motorista','ajudante'].includes(eq.funcao)?'supervisor':(eq.funcao||'ajudante');sup=adm||meFuncao==='supervisor';campo=!adm&&['motorista','ajudante'].includes(meFuncao);
+  meNomeFull=String(u.user_metadata?.nome||'').trim()||meEmail.split('@')[0];
+  try{localStorage.setItem('coletas.sb.membro',JSON.stringify({email:meEmail,admin:adm,caixa:!!eq.caixa,funcao:eq.funcao||'ajudante',status:'ativo'}))}catch(e){}
+  db=sb;tela('app');document.body.classList.toggle('campo',campo);if(!campo)dono=dono;
+  if(cache&&cache.email===meEmail){for(const c of COLS)if(Array.isArray(cache[c])&&!remote[c].length)remote[c]=cache[c];if(Array.isArray(cache.part)&&!remoteP.length)remoteP=cache.part;mergeP();merge()}
   rota();status();if(iniciado)return;iniciado=true;
   await carregaTudo();carregaEquipe();confereSub();
   canal=sb.channel('coletas-app');
   for(const c of dono?COLS:['coletas','cad'])canal.on('postgres_changes',{event:'*',schema:'public',table:TAB[c]},p=>{
     if(p.eventType==='DELETE'){remote[c]=remote[c].filter(r=>r.id!==p.old?.id)}else if(p.new){const r={...p.new.dados,id:p.new.id};remote[c]=remote[c].filter(x=>x.id!==r.id).concat([r])}merge();
     const cid=p.new?.id||p.old?.id;if(c==='coletas'){if(cid&&histAb.has(cid))setTimeout(()=>carregaLog(cid),600);if(tab==='painel')setTimeout(carregaUltimas,600)}});
+  canal.on('postgres_changes',{event:'*',schema:'public',table:'col_participacao'},p=>{
+    if(p.eventType==='DELETE'){remoteP=remoteP.filter(x=>x.id!==p.old?.id)}else if(p.new){remoteP=remoteP.filter(x=>x.id!==p.new.id).concat([p.new])}mergeP();merge();
+    const cid=p.new?.coleta_id||p.old?.coleta_id;if(cid&&histAb.has(cid))setTimeout(()=>carregaLog(cid),600)});
   canal.subscribe(st=>{if(st==='SUBSCRIBED'){ligado=true;status()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){status()}});
-  setInterval(envia,30000);
+  setInterval(()=>{envia();enviaP()},30000);
   addEventListener('online',()=>{carregaTudo()});addEventListener('offline',status);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregaTudo()})}
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
@@ -1075,7 +1170,7 @@ $('#bEsqueci').addEventListener('click',async()=>{const em=$('#aEmail').value.tr
 $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#aNovaSenha').value;if(pw.length<6){$('#novaMsg').textContent='Mínimo 6 caracteres.';return}
   const {data,error}=await sb.auth.updateUser({password:pw});if(error){$('#novaMsg').textContent='Erro: '+error.message;return}
   const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
-const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro')}catch(e){}location.replace(location.href.split('#')[0])};
+const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.filaP')}catch(e){}location.replace(location.href.split('#')[0])};
 $('#sair').addEventListener('click',sair);
 $('#avBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#contaMenu'),ab=m.hidden;m.hidden=!ab;$('#avBtn').setAttribute('aria-expanded',String(ab))});
 document.addEventListener('click',e=>{if(!$('#contaMenu').hidden&&!e.target.closest('#contaMenu,#avBtn')){$('#contaMenu').hidden=true;$('#avBtn').setAttribute('aria-expanded','false')}});$('#bSair2').addEventListener('click',sair);
