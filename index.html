@@ -177,6 +177,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 body.campo nav.tabs{display:none}
 .pushB{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--g);border-radius:14px;padding:14px;margin:4px 0 14px;box-shadow:inset 4px 0 0 var(--g)}
 .pushB p{margin:0;flex:1 1 220px}
+.alP{all:unset;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;cursor:pointer}
+.alP .alV{font-size:18px;white-space:nowrap}.alD{margin-top:10px;border-top:1px solid var(--line)}
 .novaS{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:var(--gl);color:var(--g2);font-size:14px}.pushB .acts{margin:0}
 .eqL{display:grid;gap:8px;margin-top:10px}
 .eqI{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -365,6 +367,16 @@ input[type=file]{padding:10px;min-height:auto}
 .logbox{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:var(--bg)}.logbox h4{margin:0 0 4px;font-size:15px}
 .filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
 </style>
+<section class="view" id="v-alimentacao" hidden>
+  <h2>Alimentação da equipe</h2>
+  <p class="lead">Calculada pelos horários de chegada e saída da base que cada um marcou nas coletas.</p>
+  <div class="mes"><select id="alMes" aria-label="Mês"></select></div>
+  <div id="alRegras" class="card cad"></div>
+  <div id="alAviso"></div>
+  <div id="alTot"></div>
+  <div id="alList"></div>
+  <div class="acts"><button class="btn" id="alXls" type="button">Baixar planilha do mês</button></div>
+</section>
 <section class="view" id="v-painel" hidden>
   <h2>Painel</h2>
   <p class="lead">Resumo para o administrador. Os valores a receber consideram todos os navios em aberto.</p>
@@ -396,6 +408,7 @@ input[type=file]{padding:10px;min-height:auto}
   <div class="hub">
     <a href="#painel" id="mi-painel" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Painel e relatórios</a>
     <a href="#caixa" id="mi-caixa" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Caixa<span class="n alerta" id="c-cx"></span></a>
+    <a href="#alimentacao" id="mi-alim" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M7 13v8M7 3v6"/><path d="M17 21V3c-2.2 1-3.5 3.4-3.5 6.5V13H17"/></svg></span>Alimentação da equipe</a>
     <a href="#cadastros" id="mi-cad"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Cadastros e equipe<span class="n alerta" id="c-cad"></span></a>
   </div>
 </section>
@@ -932,6 +945,48 @@ function rPainel(){const ms=[...new Set([pnMes,hoje().slice(0,7),...R.coletas.ma
 function relFiltra(){const de=rel.de?new Date(rel.de+'T00:00').getTime():0,ate=rel.ate?new Date(rel.ate+'T23:59:59').getTime():Infinity;
   return R.coletas.filter(r=>r.inicio>=de&&r.inicio<=ate&&(!rel.ag||r.agencia===rel.ag)&&(!rel.mat||mats(r).includes(rel.mat))&&(!rel.neg||temNeg(r,rel.neg))&&(!rel.sit||r.status===rel.sit)).sort((a,b)=>a.inicio-b.inicio)}
 const carregaXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='xlsx.mini.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+/* ---------- alimentação da equipe ---------- */
+// faixas em minutos do dia; ganha a refeição quem esteve em coleta em algum momento dentro da faixa
+const REFS=[['cafe','Café',1,480],['almoco','Almoço',660,780],['jantar','Jantar',1200,1440]];
+const alimVal=()=>{const a=(R.cad.find(c=>c.id==='config')||{}).alim||{};return {cafe:a.cafe??15,almoco:a.almoco??30,jantar:a.jantar??30}};
+let alMes=hoje().slice(0,7),alAb=new Set(),alEdita=false;
+const diaKey=t=>loc(t).slice(0,10);
+function calcAlim(mes){const V=alimVal(),pess=new Map(),semSaida=[];
+  const col=new Map(R.coletas.filter(r=>r.status!=='cancelada').map(r=>[r.id,r]));
+  for(const p of R.part){const r=col.get(p.coleta_id);if(!r||!p.chegada)continue;
+    const a=ms(p.chegada);if(!p.saida){if(diaKey(a).slice(0,7)===mes)semSaida.push({p,r});continue}
+    const b=ms(p.saida);if(!(b>a))continue;
+    let d=new Date(a);d.setHours(0,0,0,0);
+    for(let g=0;d.getTime()<b&&g<40;g++,d.setDate(d.getDate()+1)){const d0=d.getTime(),dk=diaKey(d0);if(dk.slice(0,7)!==mes)continue;
+      for(const [k,,ini,fim] of REFS){const ws=d0+ini*6e4,we=d0+fim*6e4;if(a<we&&b>ws){
+        if(!pess.has(p.email))pess.set(p.email,{email:p.email,nome:nomeP(p),funcao:p.funcao,dias:new Map()});
+        const P=pess.get(p.email);if(!P.dias.has(dk))P.dias.set(dk,{cafe:null,almoco:null,jantar:null,coletas:new Map()});
+        const D=P.dias.get(dk);if(!D[k])D[k]=r.id;D.coletas.set(r.id,{r,p})}}}}
+  const L=[...pess.values()].map(P=>{const c={cafe:0,almoco:0,jantar:0};for(const D of P.dias.values())for(const k in c)if(D[k])c[k]++;
+    return {...P,c,total:c.cafe*V.cafe+c.almoco*V.almoco+c.jantar*V.jantar}}).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+  return {L,semSaida,V}}
+const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function rAlim(){const meses=[...new Set([alMes,hoje().slice(0,7),...R.part.filter(p=>p.chegada).map(p=>diaKey(ms(p.chegada)).slice(0,7))])].sort().reverse();
+  $('#alMes').innerHTML=meses.map(m=>`<option value="${m}"${m===alMes?' selected':''}>${new Date(m+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('');
+  const {L,semSaida,V}=calcAlim(alMes);
+  $('#alRegras').innerHTML=alEdita&&adm?`<h3>Valores por refeição</h3><div class="two">${REFS.map(([k,n])=>`<div class="f"><label>${n} (R$)</label><input inputmode="decimal" data-k="al:${k}" value="${esc(val('al:'+k,String(V[k]).replace('.',',')))}"></div>`).join('')}</div><div class="acts"><button class="btn sm" data-a="alSalva">Salvar valores</button><button class="btn sec sm" data-a="alCx">Cancelar</button></div>`
+    :`<h3>Regras</h3><p class="meta" style="margin:0">Ganha a refeição quem esteve em coleta em algum momento da faixa: <b>Café ${brl(V.cafe)}</b> das 00:01 às 07:59 · <b>Almoço ${brl(V.almoco)}</b> das 11:00 às 13:00 · <b>Jantar ${brl(V.jantar)}</b> das 20:00 às 24:00. No máximo uma de cada por pessoa por dia, mesmo com duas coletas.</p>${adm?`<div class="acts"><button class="btn sec sm" data-a="alEd">Mudar valores</button></div>`:''}`;
+  $('#alAviso').innerHTML=semSaida.length?`<div class="card cad" style="border-color:var(--warn)"><h3>Sem horário de saída (${semSaida.length})</h3><p class="meta" style="margin:-4px 0 8px">Estas presenças ainda não entram na conta. Peça para a pessoa informar a saída, ou o supervisor corrige no histórico da coleta.</p>${semSaida.map(({p,r})=>`<div class="mini2"><span><b>${esc(nomeP(p))}</b><br><span class="meta">${esc(r.navio)} · chegada ${fmt(ms(p.chegada))}</span></span></div>`).join('')}</div>`:'';
+  const T={cafe:0,almoco:0,jantar:0,total:0};for(const x of L){for(const k of ['cafe','almoco','jantar'])T[k]+=x.c[k];T.total+=x.total}
+  $('#alTot').innerHTML=L.length?`<div class="kpis"><div><span>Total do mês</span><b>${brl(T.total)}</b><small>${L.length} ${L.length>1?'pessoas':'pessoa'}</small></div><div><span>Café · Almoço · Jantar</span><b>${T.cafe} · ${T.almoco} · ${T.jantar}</b><small>refeições</small></div></div>`:'';
+  $('#alList').innerHTML=L.length?L.map(x=>{const ab=alAb.has(x.email),dias=[...x.dias.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+    return `<div class="card"><button type="button" class="alP" data-a="alAb" data-id="${esc(x.email)}" aria-expanded="${ab}"><span><b>${esc(x.nome)}</b> <span class="meta">· ${FN[x.funcao]||''}</span><br><span class="meta">${dias.length} ${dias.length>1?'dias':'dia'} · café ${x.c.cafe} · almoço ${x.c.almoco} · jantar ${x.c.jantar}</span></span><b class="alV">${brl(x.total)}</b></button>
+      ${ab?`<div class="alD">${dias.map(([dk,D])=>`<div class="mini2"><span><b>${dk.slice(8,10)}/${dk.slice(5,7)}</b> <span class="meta">${[...D.coletas.values()].map(({r,p})=>`${esc(r.navio)} (${fmt(ms(p.chegada)).split(', ')[1]||''}–${fmt(ms(p.saida)).split(', ')[1]||''})`).join(', ')}</span></span><span class="meta" style="text-align:right">${REFS.filter(([k])=>D[k]).map(([,n])=>n).join(' · ')||'—'}</span></div>`).join('')}</div>`:''}</div>`}).join('')
+    :'<p class="vazio">Nenhuma refeição neste mês. Ela aparece aqui quando motoristas e ajudantes marcam chegada e saída nas coletas.</p>'}
+async function alExcel(){const {L,semSaida,V}=calcAlim(alMes);if(!L.length&&!semSaida.length){msg('Nada neste mês.',true);return}
+  try{await carregaXLSX()}catch(e){msg('Não foi possível carregar a planilha. Verifique a internet.',true);return}
+  const res=L.map(x=>({'Nome':x.nome,'Função':FN[x.funcao]||'','Dias':x.dias.size,'Cafés':x.c.cafe,'Almoços':x.c.almoco,'Jantares':x.c.jantar,'Total (R$)':x.total}));
+  const det=[];for(const x of L)for(const [dk,D] of [...x.dias.entries()].sort((a,b)=>a[0].localeCompare(b[0])))det.push({'Nome':x.nome,'Data':dk.split('-').reverse().join('/'),
+    'Coletas':[...D.coletas.values()].map(({r,p})=>`${r.navio} (${fmt(ms(p.chegada))} a ${fmt(ms(p.saida))})`).join('; '),'Café':D.cafe?1:0,'Almoço':D.almoco?1:0,'Jantar':D.jantar?1:0,
+    'Valor (R$)':(D.cafe?V.cafe:0)+(D.almoco?V.almoco:0)+(D.jantar?V.jantar:0)});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(res),'Resumo');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(det),'Por dia');
+  if(semSaida.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(semSaida.map(({p,r})=>({'Nome':nomeP(p),'Navio':r.navio,'Chegada':fmt(ms(p.chegada))}))),'Sem saída');
+  XLSX.writeFile(wb,`alimentacao_${alMes}.xlsx`);msg('Planilha baixada.')}
 async function exportar(){const L=relFiltra();if(!L.length){msg('Nenhuma coleta no filtro.',true);return}
   try{await carregaXLSX()}catch(e){msg('Não foi possível carregar o gerador de Excel. Verifique a internet.',true);return}
   const dh=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
@@ -1041,9 +1096,9 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
   $('#c-fat').textContent=R.coletas.filter(r=>temNeg(r,'faturado')&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
   $('#c-cx').textContent=dono?pendCx().length||'':'';
-  $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
+  $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#mi-alim').hidden=campo;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
   $('#c-mais').textContent=((+$('#c-cx').textContent||0)+(+$('#c-cad').textContent||0))||'';
-  if(tab==='nova'){rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
+  if(tab==='nova'){rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='alimentacao')rAlim();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
 document.addEventListener('keydown',e=>{const t=e.target,en=t.dataset?.en,eq=t.dataset?.eqn;if(!en&&!eq)return;
@@ -1100,6 +1155,11 @@ document.addEventListener('click',async e=>{
     if(error||!data?.ok){msg('Não foi possível trocar a senha'+(data?.erro?': '+data.erro:'.'),true);return}
     delete draft['sn:'+em];edSenha=null;senhaNova[em]=nova;render();msg('Senha trocada. Passe a senha nova para a pessoa.');return}
   if(a==='pveic'){draft[b.dataset.k2]=b.dataset.v;render();return}
+  if(a==='alAb'){alAb.has(id)?alAb.delete(id):alAb.add(id);render();return}
+  if(a==='alEd'){alEdita=true;render();return}
+  if(a==='alCx'){alEdita=false;for(const k of ['cafe','almoco','jantar'])delete draft['al:'+k];render();return}
+  if(a==='alSalva'){const V=alimVal(),n={};for(const k of ['cafe','almoco','jantar']){const v=num(String(val('al:'+k,V[k])));if(v===''||!(+v>=0)){msg('Valor inválido.',true);return}n[k]=+v}
+    for(const k of ['cafe','almoco','jantar'])delete draft['al:'+k];alEdita=false;grava('cad',{...cfgDoc(),alim:n});msg('Valores salvos.');return}
   if(a==='novaP'){novaP.add(id);render();return}
   if(a==='edP'){edP=id;render();return}
   if(a==='cxP'){if(b.dataset.novo)novaP.delete(id);else edP=null;render();return}
@@ -1132,12 +1192,14 @@ document.addEventListener('click',async e=>{
   if(a==='excluir')dois('co:'+id,()=>{histAb.delete(id);apaga('coletas',id);msg('Coleta excluída.')})});
 $('#segF').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){finS=s;mailId=null;render()}});
 $('#pnMes').addEventListener('change',e=>{pnMes=e.target.value;render()});
+$('#alMes').addEventListener('change',e=>{alMes=e.target.value;alAb.clear();render()});
+$('#alXls').addEventListener('click',alExcel);
 for(const el of document.querySelectorAll('[data-r]'))el.addEventListener('change',e=>{rel[e.target.dataset.r]=e.target.value;render()});
 $('#segH').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(s){histS=s;lim=60;render()}});
 $('#busca').addEventListener('input',e=>{busca=e.target.value;lim=60;render()});
 
-const views=['campo','nova','andamento','faturamento','caixa','historico','painel','cadastros','mais'];
-const TIT={campo:'Coletas',nova:'Nova coleta',andamento:'Em andamento',faturamento:'Faturamento',caixa:'Caixa',historico:'Histórico',painel:'Painel',cadastros:'Cadastros',mais:'Mais'};
+const views=['campo','nova','andamento','faturamento','caixa','historico','painel','alimentacao','cadastros','mais'];
+const TIT={campo:'Coletas',nova:'Nova coleta',andamento:'Em andamento',faturamento:'Faturamento',caixa:'Caixa',historico:'Histórico',painel:'Painel',alimentacao:'Alimentação',cadastros:'Cadastros',mais:'Mais'};
 const navDe=t=>['caixa','painel','cadastros','mais'].includes(t)?'mais':t;
 let meNome='';
 const dataHoje=()=>{const t=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
