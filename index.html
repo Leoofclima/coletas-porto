@@ -200,6 +200,7 @@ body.campo nav.tabs{display:none}
     <label class="chip"><input type="radio" name="mat" value="sludge"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7c3.3 4 6 7.2 6 10.8a6 6 0 0 1-12 0c0-3.6 2.7-6.8 6-10.8z"/></svg>Sludge</span></label>
     <label class="chip"><input type="radio" name="mat" value="garbage"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1.2 14h11.6L19 6"/><path d="M10 11v5M14 11v5"/></svg>Garbage</span></label>
     <label class="chip"><input type="radio" name="mat" value="slop"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2 0 2-1.5 4-1.5S8 8 10 8s2-1.5 4-1.5S16 8 18 8s2-1.5 4-1.5"/><path d="M2 13c2 0 2-1.5 4-1.5S8 13 10 13s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg>Slop</span></label>
+    <label class="chip"><input type="radio" name="mat" value="sludge+garbage"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1.2 14h11.6L19 6"/><path d="M10 11v5M14 11v5"/></svg>Sludge + Garbage</span></label>
   </div></fieldset></div>
   <div class="sec"><h4 class="sech">Navio e local</h4>
   <div class="f"><label for="navio">Nome do navio *</label><input id="navio" name="navio" autocomplete="off" autocapitalize="characters"></div>
@@ -553,7 +554,8 @@ const resp=()=>(R.cad.find(c=>c.id==='config')||{}).respFat||'Iuri';
 const uniq=a=>[...new Set(a.map(s=>String(s||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
 
 /* ---------- formulário de início ---------- */
-const fMats=()=>$$('#form input[name=mat]:checked').map(i=>i.value);
+const fMats=()=>$$('#form input[name=mat]:checked').flatMap(i=>i.value.split('+'));
+const mesmoMat=(v,arr)=>v.split('+').sort().join()===[...(arr||[])].sort().join();
 const ehPlaca=t=>t==='cavalo'||t==='carreta'||t==='bau';
 const soBau=m=>m.length>0&&m.every(x=>x==='garbage');
 const placasOk=(m,t)=>cadL(t).filter(p=>!(p.ops||[]).length||(p.ops||[]).some(o=>m.includes(o))).map(p=>p.nome);
@@ -575,11 +577,11 @@ function resetForm(){F.reset();editId=null;sel={mot:'',aj:[],cav:'',car:'',bau:'
   F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Abrir coleta';$('#fLead').textContent='Depois de aberta, motoristas e ajudantes marcam no app que participaram e o horário de chegada à base.';
   $('#fSubmit').textContent='Abrir coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
   let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
-  if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=(o.mats||[]).includes(i.value);F.neg.value=o.neg||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
+  if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=mesmoMat(i.value,o.mats);F.neg.value=o.neg||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
   toggles();rChips()}
 function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();editId=id;
   for(const c of ['navio','porto','pier','agencia','obs'])setV(c,r[c]);F.inicio.value=loc(r.inicio);
-  for(const i of $$('#form input[name=mat]'))i.checked=mats(r).includes(i.value);F.neg.value=r.negociacao||'';
+  for(const i of $$('#form input[name=mat]'))i.checked=mesmoMat(i.value,mats(r));F.neg.value=r.negociacao||'';
   F.mesma.checked=!r.agenciaPagadora||r.agenciaPagadora===r.agencia;setV('pagadora',F.mesma.checked?'':r.agenciaPagadora);
   sel={mot:r.motorista||'',aj:[...(r.ajudantes||[])],cav:r.bau?'':cavDe(r),car:r.bau?'':carDe(r),bau:r.bau||''};
   const fin=r.status==='finalizada';$('#fimBox').hidden=!fin;if(fin)F.fim.value=r.fim?loc(r.fim):'';
@@ -640,20 +642,24 @@ function apagaP(id){filaP=filaP.filter(x=>x.row.id!==id);filaP.push({row:{id},de
 async function carregaP(){if(!db)return;const {data,error}=await sb.from('col_participacao').select('*');if(!error){remoteP=data||[];mergeP();render()}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const placaSel=(r,k,g,cur)=>{const m=mats(r),L=uniq([...placasOk(m,g),cur||'']);return `<select data-k="${k}" aria-label="Placa">${`<option value="">${L.length?'Escolha a placa…':'Nenhuma placa cadastrada'}</option>`}${L.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}</select>`};
-function formP(r,p,novo){const cid=r.id,key=(novo?'n':'e')+':'+(novo?cid:p.id),mot=(p?p.funcao:meFuncao)==='motorista',bau=soBau(mats(r)),fin=r.status==='finalizada';
-  const g=(k,d)=>val(k+'|'+key,d);
+const ehMisto=r=>mats(r).includes('garbage')&&mats(r).some(x=>x!=='garbage');
+function formP(r,p,novo){const cid=r.id,key=(novo?'n':'e')+':'+(novo?cid:p.id),mot=(p?p.funcao:meFuncao)==='motorista',fin=r.status==='finalizada',misto=ehMisto(r);
+  const g=(k,d)=>val(k+'|'+key,d);const veic=misto?g('pv',p?.bau?'bau':(p?.cavalo?'tanque':'')):'';const bau=misto?veic==='bau':soBau(mats(r));
   return `<div class="pform">
     ${p&&!novo&&p.email!==meEmail?`<p style="margin:0 0 10px"><b>${esc(nomeP(p))}</b> <span class="meta">${FN[p.funcao]||''}</span></p>`:''}
     <div class="f"><label>Horário de chegada à base *</label><input type="datetime-local" data-k="ch|${key}" value="${esc(g('ch',p?.chegada?loc(ms(p.chegada)):loc(Date.now())))}"></div>
-    ${!novo&&(fin||sup)?`<div class="f"><label>Horário de saída da base${fin?' *':''}</label><input type="datetime-local" data-k="sa|${key}" value="${esc(g('sa',p?.saida?loc(ms(p.saida)):''))}"></div>`:''}
-    ${mot?(bau?`<div class="f"><label>Placa do caminhão baú *</label>${placaSel(r,'pb|'+key,'bau',g('pb',p?.bau||''))}</div>`
+    ${fin||(!novo&&sup)?`<div class="f"><label>Horário de saída da base${fin?' *':''}</label><input type="datetime-local" data-k="sa|${key}" value="${esc(g('sa',p?.saida?loc(ms(p.saida)):''))}"></div>`:''}
+    ${mot&&misto?`<div class="f"><label>Qual veículo você usou? *</label><div class="chips"><button type="button" class="chip${veic==='tanque'?' on':''}" data-a="pveic" data-k2="pv|${key}" data-v="tanque">Tanque (sludge)</button><button type="button" class="chip${veic==='bau'?' on':''}" data-a="pveic" data-k2="pv|${key}" data-v="bau">Baú (garbage)</button></div></div>`:''}
+    ${mot&&(!misto||veic)?(bau?`<div class="f"><label>Placa do caminhão baú *</label>${placaSel(r,'pb|'+key,'bau',g('pb',p?.bau||''))}</div>`
       :`<div class="two"><div class="f"><label>Placa do cavalo *</label>${placaSel(r,'pc|'+key,'cavalo',g('pc',p?.cavalo||''))}</div><div class="f"><label>Placa da carreta / tanque *</label>${placaSel(r,'pt|'+key,'carreta',g('pt',p?.carreta||''))}</div></div>`):''}
     <div class="acts"><button class="btn" data-a="svP" data-id="${esc(novo?cid:p.id)}" data-novo="${novo?1:''}">${novo?'Confirmar participação':'Salvar'}</button><button class="btn sec" data-a="cxP" data-id="${esc(novo?cid:p.id)}" data-novo="${novo?1:''}">Voltar</button></div></div>`}
 function salvaP(id,novo){const p=novo?null:R.part.find(x=>x.id===id),cid=novo?id:p?.coleta_id,r=R.coletas.find(x=>x.id===cid);if(!r)return;
-  const key=(novo?'n':'e')+':'+id,g=k=>String(val(k+'|'+key,'')).trim(),mot=(p?p.funcao:meFuncao)==='motorista',bau=soBau(mats(r));
+  const key=(novo?'n':'e')+':'+id,g=k=>String(val(k+'|'+key,'')).trim(),mot=(p?p.funcao:meFuncao)==='motorista',misto=ehMisto(r);
+  const veic=misto?(g('pv')||(p?.bau?'bau':(p?.cavalo?'tanque':''))):'';if(mot&&misto&&!veic){msg('Escolha qual veículo você usou: tanque ou baú.',true);return}
+  const bau=misto?veic==='bau':soBau(mats(r));
   const ch=isoDe(g('ch')||(p?.chegada?loc(ms(p.chegada)):loc(Date.now())));if(!ch){msg('Informe o horário de chegada à base.',true);return}
   const row={id:p?.id||uuid(),coleta_id:cid,email:p?.email||meEmail,chegada:ch};
-  if(!novo&&(r.status==='finalizada'||sup)){const sv=(('sa|'+key) in draft)?g('sa'):(p?.saida?loc(ms(p.saida)):'');row.saida=sv?isoDe(sv):null;if(r.status==='finalizada'&&!row.saida&&p?.email===meEmail){msg('Informe o horário de saída da base.',true);return}}
+  if(r.status==='finalizada'||(!novo&&sup)){const sv=(('sa|'+key) in draft)?g('sa'):(p?.saida?loc(ms(p.saida)):'');row.saida=sv?isoDe(sv):null;if(r.status==='finalizada'&&!row.saida&&(novo||p?.email===meEmail)){msg('Informe o horário de saída da base.',true);return}}
   if(row.saida&&ms(row.saida)<ms(ch)){msg('A saída não pode ser antes da chegada.',true);return}
   if(mot){const pc=(('pc|'+key) in draft)?g('pc'):(p?.cavalo||''),pt=(('pt|'+key) in draft)?g('pt'):(p?.carreta||''),pb=(('pb|'+key) in draft)?g('pb'):(p?.bau||'');
     if(bau){if(!pb){msg('Escolha a placa do caminhão baú.',true);return}Object.assign(row,{bau:pb,cavalo:null,carreta:null})}
@@ -669,7 +675,7 @@ function eqBloco(r,corrige){const P=partsDe(r.id);
 
 /* ---------- tela de motoristas e ajudantes ---------- */
 function rCampo(){const ab=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>b.inicio-a.inicio);
-  const sai=R.coletas.filter(r=>r.status==='finalizada'&&minha(r.id)&&janela(r)).sort((a,b)=>prazoFim(a)-prazoFim(b));
+  const sai=R.coletas.filter(r=>r.status==='finalizada'&&janela(r)).sort((a,b)=>(minha(a.id)?1:0)-(minha(b.id)?1:0)||prazoFim(a)-prazoFim(b));
   const ja=new Set([...ab,...sai].map(r=>r.id)),lim30=Date.now()-30*864e5;
   const min=R.coletas.filter(r=>!ja.has(r.id)&&minha(r.id)&&r.inicio>=lim30).sort((a,b)=>b.inicio-a.inicio).slice(0,30);
   const cab=r=>`<div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div><span class="tag">${esc(matTxt(r).join(', ')||'—')}</span></div>
@@ -679,10 +685,11 @@ function rCampo(){const ab=R.coletas.filter(r=>r.status==='andamento').sort((a,b
     ${eu?(edP===eu.id?'':`<div class="acts" style="margin-top:12px"><button class="btn red sm" data-a="sairP" data-id="${esc(eu.id)}">${delKey==='p:'+eu.id?'Toque de novo para sair':'Não participei, sair da coleta'}</button></div>`)
       :novaP.has(r.id)?formP(r,null,true):`<div class="acts" style="margin-top:12px"><button class="btn" data-a="novaP" data-id="${id}">Estou na coleta</button></div>`}</article>`};
   const cartaoS=r=>{const eu=minha(r.id),falta=Math.max(0,prazoFim(r)-Date.now()),h=Math.floor(falta/36e5),mi=Math.floor(falta%36e5/6e4);
-    return `<article class="card">${cab(r)}<p class="meta">Finalizada em ${fmt(r.finalizadaEm)}</p><span class="prazo">Prazo para informar a saída: até ${fmt(prazoFim(r))} (faltam ${h} h ${pad(mi)} min)</span>
-    ${eu.saida||edP===eu.id?eqBloco(r,p=>p.email===meEmail):`${eqBloco(r,()=>false)}<div class="pform"><div class="f"><label>Seu horário de saída da base *</label><input type="datetime-local" data-k="ss|${esc(eu.id)}" value="${esc(val('ss|'+eu.id,loc(Date.now())))}"></div><button class="btn" data-a="svSaida" data-id="${esc(eu.id)}" style="width:100%">Salvar saída</button></div>`}</article>`};
+    const topo=`<article class="card">${cab(r)}<p class="meta">Finalizada em ${fmt(r.finalizadaEm)}</p><span class="prazo">Prazo para marcar: até ${fmt(prazoFim(r))} (faltam ${h} h ${pad(mi)} min)</span>`;
+    if(!eu)return topo+`${eqBloco(r,()=>false)}${novaP.has(r.id)?formP(r,null,true):`<p class="meta" style="margin:12px 0 0">Esteve nesta coleta e não marcou? Ainda dá tempo.</p><div class="acts" style="margin-top:8px"><button class="btn" data-a="novaP" data-id="${esc(r.id)}">Estou na coleta</button></div>`}</article>`;
+    return topo+`${eu.saida||edP===eu.id?eqBloco(r,p=>p.email===meEmail):`${eqBloco(r,()=>false)}<div class="pform"><div class="f"><label>Seu horário de saída da base *</label><input type="datetime-local" data-k="ss|${esc(eu.id)}" value="${esc(val('ss|'+eu.id,loc(Date.now())))}"></div><button class="btn" data-a="svSaida" data-id="${esc(eu.id)}" style="width:100%">Salvar saída</button></div>`}${eu.saida&&edP!==eu.id?`<div class="acts" style="margin-top:10px"><button class="btn red sm" data-a="sairP" data-id="${esc(eu.id)}">${delKey==='p:'+eu.id?'Toque de novo para sair':'Não estive nesta coleta, sair'}</button></div>`:''}</article>`};
   $('#campoList').innerHTML=
-    (sai.length?`<h3 class="campoH">Informe sua saída (${sai.length})</h3>${sai.map(cartaoS).join('')}`:'')
+    (sai.length?`<h3 class="campoH">Finalizadas: marque até 24 h (${sai.length})</h3>${sai.map(cartaoS).join('')}`:'')
     +`<h3 class="campoH">Coletas abertas${ab.length?` (${ab.length})`:''}</h3>${ab.length?ab.map(cartaoA).join(''):!carregou?'<p class="vazio">Carregando…</p>':'<p class="vazio">Nenhuma coleta aberta agora. Quando o supervisor abrir uma, ela aparece aqui.</p>'}`
     +(min.length?`<h3 class="campoH">Minhas coletas (30 dias)</h3><div class="card">${min.map(r=>{const p=minha(r.id),hh=p.chegada&&p.saida?Math.round((ms(p.saida)-ms(p.chegada))/6e4):null;
       return `<div class="mini2"><span><b>${esc(r.navio)}</b><br><span class="meta">${fmtD(r.inicio)} · ${esc(r.porto)}${r.status==='cancelada'?' · cancelada':''}</span></span><span style="text-align:right">${p.chegada?fmt(ms(p.chegada)).split(', ')[1]||fmt(ms(p.chegada)):'—'} a ${p.saida?fmt(ms(p.saida)).split(', ')[1]||fmt(ms(p.saida)):'—'}${hh!=null?`<br><span class="meta">${Math.floor(hh/60)} h ${pad(hh%60)} min</span>`:''}</span></div>`}).join('')}</div>`:'')
@@ -1067,6 +1074,7 @@ document.addEventListener('click',async e=>{
     b.disabled=false;
     if(error||!data?.ok){msg('Não foi possível trocar a senha'+(data?.erro?': '+data.erro:'.'),true);return}
     delete draft['sn:'+em];edSenha=null;senhaNova[em]=nova;render();msg('Senha trocada. Passe a senha nova para a pessoa.');return}
+  if(a==='pveic'){draft[b.dataset.k2]=b.dataset.v;render();return}
   if(a==='novaP'){novaP.add(id);render();return}
   if(a==='edP'){edP=id;render();return}
   if(a==='cxP'){if(b.dataset.novo)novaP.delete(id);else edP=null;render();return}
