@@ -521,7 +521,7 @@ const osTag=r=>`<span class="os">${r.numero?'OS '+osN(r):'OS aguardando envio'}<
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
 let R={coletas:[],cad:[],caixa:[],part:[]},remote={coletas:[],cad:[],caixa:[]},remoteP=[];
-const senhaNova={};let carregou=false,meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
+const senhaNova={};let edSenha=null;let carregou=false,meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
 let db=null,meId='',dono=false,adm=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
 let sel={mot:'',aj:[],cav:'',car:'',bau:''},openPick=null;
 const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
@@ -921,7 +921,7 @@ const b64u=t=>{const pd='='.repeat((4-t.length%4)%4);const bin=atob((t+pd).repla
 async function confereSub(){if(!pushOk)return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();pushOn=!!sub;
   if(sub){const j=sub.toJSON();await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth})}render()}catch(e){}}
 async function alternaPush(){try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
-  if(sub){await sb.from('col_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();pushOn=false;render();msg('Notificações desativadas neste aparelho.');return}
+  if(sub){const j=sub.toJSON();await sb.from('col_push').upsert({endpoint:j.endpoint,email:meEmail,p256dh:j.keys.p256dh,auth:j.keys.auth});pushOn=true;render();msg('Notificações ativadas neste aparelho.');return}
   const perm=await Notification.requestPermission();if(perm!=='granted'){msg(perm==='denied'?'As notificações estão bloqueadas para este site. Libere nas configurações do navegador (ícone do cadeado ao lado do endereço) e tente de novo.':'Notificações não ativadas.',true);return}
   const r=await fetch(SB_URL+'/functions/v1/coletas-push');const {publicKey}=await r.json();
   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)});
@@ -931,11 +931,11 @@ async function alternaPush(){try{const reg=await navigator.serviceWorker.ready;l
 const pushTxt=()=>campo?'Receba um aviso quando o supervisor abrir uma coleta e quando ela for finalizada, para informar sua saída.':'Receba um aviso quando surgir uma tarefa de faturamento e quando houver pagamento para checar.';
 const pushNao=()=>{try{return +localStorage.getItem('coletas.pushNao')>Date.now()}catch(e){return false}};
 function rPushB(){const el=$('#pushB');if(!el)return;const mb=$('#menuPush');
-  if(mb){mb.hidden=!pushOk;mb.textContent=pushOn?'Desativar notificações':'Ativar notificações'}
+  if(mb){mb.hidden=!pushOk||pushOn;mb.textContent='Ativar notificações'}
   const ver=db&&!pushOn&&!pushNao()&&(pushOk||(ehIOS&&!instalado));el.hidden=!ver;if(!ver)return;
   el.innerHTML=pushOk?`<p><b>Ative as notificações neste aparelho.</b><br><span class="meta">${pushTxt()}</span></p><div class="acts"><button class="btn sm" data-a="push">Ativar</button><button class="btn sec sm" data-a="pushNao">Agora não</button></div>`
     :`<p><b>Quer receber avisos no iPhone?</b><br><span class="meta">Toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app pelo ícone e ative as notificações.</span></p><div class="acts"><button class="btn sec sm" data-a="pushNao">Agora não</button></div>`}
-const pushCard=()=>`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">${pushTxt()}</p>
+const pushCard=()=>pushOn?'':`<div class="card cad"><h3>Notificações neste aparelho</h3><p class="meta" style="margin:-4px 0 10px">${pushTxt()}</p>
   ${!pushOk?(ehIOS&&!instalado?'<p class="meta">No iPhone: toque em Compartilhar → <b>Adicionar à Tela de Início</b>, abra o app por lá e volte aqui para ativar.</p>':'<p class="meta">Este navegador não aceita notificações.</p>')
   :`<button class="btn sm" data-a="push"${pushOn?' style="background:transparent;color:var(--ink);border:1.5px solid var(--line)"':''}>${pushOn?'Desativar notificações':'Ativar notificações'}</button>${pushOn?' <span class="meta">Ativadas ✓</span>':''}`}</div>`;
 
@@ -979,7 +979,7 @@ const GRUPOS=[['cavalo','Placas de cavalo (sludge / slop)','Ex.: ABC1D23'],['car
 function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
     const nm=p=>editEq===p.email?`<span class="edrow" style="flex:1 1 240px"><input data-k="eqn:${esc(p.email)}" data-eqn="${esc(p.email)}" value="${esc(val('eqn:'+p.email,p.nome||''))}" placeholder="Nome" aria-label="Nome"><button class="btn sm" data-a="sveq" data-e="${esc(p.email)}">Salvar</button><button class="btn sec sm" data-a="cxcad">Cancelar</button></span>`
       :`<span style="overflow-wrap:anywhere;flex:1 1 180px"><button class="nomeEd" data-a="edeq" data-e="${esc(p.email)}" title="Toque para editar o nome">${esc(p.nome||mostraLogin(p.email)||'(sem e-mail)')}</button>${p.email===meEmail?' <b>(você)</b>':''}${p.nome?`<br><span class="meta">${ehUser(p.email)?'usuário ':''}${esc(mostraLogin(p.email))}</span>`:''}${senhaNova[p.email]?`<br><span class="novaS">Senha nova: <b>${esc(senhaNova[p.email])}</b> · passe para ${esc((p.nome||'').split(' ')[0]||'a pessoa')}</span>`:''}</span>`;
-    const bSenha=p=>ehUser(p.email)?`<button class="btn sec sm" data-a="eqsenha" data-e="${esc(p.email)}" title="Gerar uma senha nova">${delKey==='sn:'+p.email?'Confirmar':'Nova senha'}</button>`:'';
+    const bSenha=p=>!ehUser(p.email)?'':edSenha===p.email?`<span class="edrow" style="flex:1 1 100%"><input data-k="sn:${esc(p.email)}" value="${esc(val('sn:'+p.email,''))}" placeholder="Nova senha (mín. 6)" aria-label="Nova senha de ${esc(p.nome||mostraLogin(p.email))}" autocomplete="off" inputmode="text" autocapitalize="none"><button class="btn sm" data-a="svsenha" data-e="${esc(p.email)}">Salvar senha</button><button class="btn sec sm" data-a="cxsenha">Cancelar</button></span>`:`<button class="btn sec sm" data-a="eqsenha" data-e="${esc(p.email)}" title="Definir uma senha nova">Nova senha</button>`;
     const fnSel=p=>`<select class="mini" data-fn="${esc(p.email)}" aria-label="Função de ${esc(p.nome||p.email)}" style="flex:0 0 150px;min-height:44px;height:44px"${p.email===meEmail?' disabled':''}>${['supervisor','motorista','ajudante','escritorio'].map(f=>`<option value="${f}"${(p.funcao||'ajudante')===f?' selected':''}>${FN[f]}</option>`).join('')}</select>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
@@ -1058,11 +1058,15 @@ document.addEventListener('click',async e=>{
     confirmaSenha('Remover cadastro',`Remover ${rot} "${x.nome}"? As coletas antigas continuam com esse nome.`,'Remover',async()=>{apaga('cad',id);msg(`"${x.nome}" removido.`)});return}
   if(a==='conf'){if(id.startsWith('col:')){const r=R.coletas.find(z=>z.id===id.slice(4));if(r)grava('coletas',{...r,cashConf:b.checked})}else{const x=R.caixa.find(z=>z.id===id);if(x)grava('caixa',{...x,conferido:b.checked})}return}
   if(a==='delcx'){dois('cx:'+id,()=>{apaga('caixa',id);msg('Lançamento excluído.')});return}
-  if(a==='eqsenha'){const em=b.dataset.e;dois('sn:'+em,async()=>{const al='abcdefghjkmnpqrstuvwxyz',r=crypto.getRandomValues(new Uint32Array(7));
-      const nova=[0,1,2].map(i=>al[r[i]%al.length]).join('')+[3,4,5,6].map(i=>r[i]%10).join('');msg('Gerando senha nova…');
-      const {data,error}=await sb.functions.invoke('coletas-admin',{body:{acao:'senha',email:em,senha:nova}});
-      if(error||!data?.ok){msg('Não foi possível trocar a senha'+(data?.erro?': '+data.erro:'.'),true);return}
-      senhaNova[em]=nova;render();msg('Senha nova criada. Passe para a pessoa; ela pode trocar depois no menu da conta.')});return}
+  if(a==='eqsenha'){edSenha=b.dataset.e;delete senhaNova[edSenha];render();setTimeout(()=>document.querySelector(`[data-k="sn:${CSS.escape(edSenha)}"]`)?.focus(),50);return}
+  if(a==='cxsenha'){if(edSenha)delete draft['sn:'+edSenha];edSenha=null;render();return}
+  if(a==='svsenha'){const em=b.dataset.e,nova=String(val('sn:'+em,'')).trim();
+    if(nova.length<6){msg('A senha precisa ter pelo menos 6 caracteres.',true);return}
+    b.disabled=true;msg('Salvando senha nova…');
+    const {data,error}=await sb.functions.invoke('coletas-admin',{body:{acao:'senha',email:em,senha:nova}});
+    b.disabled=false;
+    if(error||!data?.ok){msg('Não foi possível trocar a senha'+(data?.erro?': '+data.erro:'.'),true);return}
+    delete draft['sn:'+em];edSenha=null;senhaNova[em]=nova;render();msg('Senha trocada. Passe a senha nova para a pessoa.');return}
   if(a==='novaP'){novaP.add(id);render();return}
   if(a==='edP'){edP=id;render();return}
   if(a==='cxP'){if(b.dataset.novo)novaP.delete(id);else edP=null;render();return}
