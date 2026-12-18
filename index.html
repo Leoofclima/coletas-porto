@@ -715,7 +715,7 @@ function chkTodos(r,modo){const P=partsDe(r.id),temAj=P.some(p=>p.funcao==='ajud
     if(eu.funcao==='ajudante')h+=chkBloco(r,'ajudante','',janela(r));
     if(eu.funcao==='motorista')h+=chkBloco(r,'motorista',meEmail,janela(r),'Checklist do seu veículo');
     return h}
-  if(temAj||chkDe(r.id,'ajudante'))h+=chkBloco(r,'ajudante','',sup&&janela(r));
+  if(temAj||chkDe(r.id,'ajudante'))h+=chkBloco(r,'ajudante','',false);
   for(const p of mots)h+=chkBloco(r,'motorista',p.email,false,'Checklist do veículo · '+nomeP(p));
   return h}
 const chkPend=r=>{const P=partsDe(r.id),L=[];if(P.some(p=>p.funcao==='ajudante')&&!chkDe(r.id,'ajudante'))L.push('o checklist dos ajudantes');
@@ -800,7 +800,7 @@ function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>
   $('#andList').innerHTML=L.length?L.map(r=>{const id=esc(r.id),k=p=>`data-k="${p}:${id}"`;
     return `<article class="card"><div class="row1"><div>${osTag(r)}<h3>${esc(r.navio)}</h3></div>${tagN(r)}</div>
     <p class="meta">${esc([r.porto,pierTxt(r)].filter(Boolean).join(' · '))} · agência ${esc(r.agencia||'a definir')} · início ${fmtD(r.inicio)}${r.supervisor?' · '+esc(r.supervisor):''}</p>${chipsTxt(r)}
-    <h4 style="margin:14px 0 0;font-size:16px">Equipe (${partsDe(r.id).length})</h4>${eqBloco(r,()=>sup)}
+    <h4 style="margin:14px 0 0;font-size:16px">Equipe (${partsDe(r.id).length})</h4>${eqBloco(r,()=>sup)}${chkTodos(r,'gestao')}
     ${abertos.has(r.id)?`<div class="fimf">
       <div class="f"><label>Término</label><input type="datetime-local" ${k('fim')} value="${esc(val('fim:'+r.id,loc(Date.now())))}"></div>
       ${mats(r).map(x=>`<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" ${k('q_'+x)} value="${esc(val('q_'+x+':'+r.id))}" aria-label="Quantidade ${MAT[x]}"><select ${k('u_'+x)} aria-label="Unidade">${opts(UN,val('u_'+x+':'+r.id,'m³'))}</select></div></div>`).join('')}
@@ -954,7 +954,7 @@ function rHist(){const q=busca.toLowerCase(),nc=R.coletas.filter(r=>r.status==='
     <dt>Negociação</dt><dd>${esc(r.fat?(negSep(r)?negTxt(r)+' · faturamento: ':'Faturado · ')+FS[stF(r)]+' · paga '+r.agenciaPagadora:negTxt(r)||'—')}</dd>${r.fat?.nf?`<dt>NF</dt><dd>${esc(r.fat.nf)}${r.fat.valor?' · '+esc(money(r.fat.valor)):''}</dd>`:''}
     ${partsDe(r.id).length?'':`<dt>Motorista</dt><dd>${esc(motDe(r))||'—'}</dd><dt>Ajudantes</dt><dd>${esc(ajDe(r).join(', '))||'—'}</dd>`}${bauDe(r)?`<dt>Caminhão baú</dt><dd>${esc(bauDe(r))}</dd>`:`<dt>Cavalo</dt><dd>${esc(cavDe(r))||'—'}</dd><dt>Carreta / tanque</dt><dd>${esc(carDe(r))||'—'}</dd>`}
     <dt>Material</dt><dd>${esc(matTxt(r).join(', '))}</dd>${r.obs||r.obsFim?`<dt>Observações</dt><dd>${esc([r.obs,r.obsFim].filter(Boolean).join(' / '))}</dd>`:''}</dl>
-    ${partsDe(r.id).length?`<h4 style="margin:4px 0 0;font-size:16px">Equipe e horários</h4>${eqBloco(r,()=>sup)}`:''}
+    ${partsDe(r.id).length?`<h4 style="margin:4px 0 0;font-size:16px">Equipe e horários</h4>${eqBloco(r,()=>sup)}${chkTodos(r,'gestao')}`:''}
     ${histAb.has(r.id)?`<div class="logbox"><h4>Registro</h4>${logHtml(r.id)}</div>`:''}
     <div class="acts">${r.status==='cancelada'?(sup?`<button class="btn sec sm" data-a="reabrir" data-id="${id}">Reabrir coleta</button>`:''):`<button class="btn sec sm" data-a="editar" data-id="${id}">Editar</button>`}${sup?`<button class="btn red sm" data-a="excluir" data-id="${id}">${delKey==='co:'+r.id?'Toque de novo para excluir':'Excluir'}</button>`:''}</div></details>`}).join('')
     +(L.length>lim?`<div class="acts"><button class="btn sec" data-a="mais">Mostrar mais (${L.length-lim})</button></div>`:'')
