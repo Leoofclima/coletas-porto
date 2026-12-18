@@ -1096,7 +1096,7 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-and').textContent=R.coletas.filter(r=>r.status==='andamento').length||'';
   $('#c-fat').textContent=R.coletas.filter(r=>temNeg(r,'faturado')&&r.fat&&r.status!=='cancelada'&&grupo(r)==='fazer').length||'';
   $('#c-cx').textContent=dono?pendCx().length||'':'';
-  $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#mi-alim').hidden=campo;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
+  $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#mi-alim').hidden=!sup;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
   $('#c-mais').textContent=((+$('#c-cx').textContent||0)+(+$('#c-cad').textContent||0))||'';
   if(tab==='nova'){rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='alimentacao')rAlim();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
@@ -1203,7 +1203,7 @@ const TIT={campo:'Coletas',nova:'Nova coleta',andamento:'Em andamento',faturamen
 const navDe=t=>['caixa','painel','cadastros','mais'].includes(t)?'mais':t;
 let meNome='';
 const dataHoje=()=>{const t=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
-function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h='andamento';if(campo)h='campo';else if(h==='campo'||(h==='nova'&&!sup&&!editId))h='andamento';if(['cadastros','mais'].includes(h)&&campo)h='campo';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
+function rota(){let h=location.hash.slice(1);if(!views.includes(h)||(h==='caixa'&&!dono)||(h==='painel'&&!adm))h='andamento';if(campo)h='campo';else if(h==='campo'||(h==='nova'&&!sup&&!editId))h='andamento';if(['cadastros','mais'].includes(h)&&campo)h='campo';if(h==='alimentacao'&&!sup)h='andamento';const novo=h!==tab;tab=h;if(h==='painel'&&novo)carregaUltimas();
   for(const v of views)$('#v-'+v).hidden=v!==tab;
   for(const a of $$('nav.tabs a'))a.setAttribute('aria-current',a.id==='t-'+navDe(tab)?'page':'false');
   $('#hTit').textContent=editId&&tab==='nova'?'Editar coleta':TIT[tab];$('#hSub').textContent=(tab==='nova'||tab==='campo')&&meNome?'Olá, '+meNome:dataHoje();$('#t-nova').hidden=!sup;
