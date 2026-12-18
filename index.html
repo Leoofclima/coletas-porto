@@ -599,11 +599,11 @@ const PIERS=[[/alumar/i,['Berço 1','Berço 2']],[/vale|pdm|ponta da madeira/i,[
 const piersDe=porto=>(PIERS.find(([re])=>re.test(porto||''))||[0,[]])[1];
 const pierTxt=r=>!r.pier?'':/^\d+$/.test(r.pier)?'píer '+r.pier:r.pier;
 function fillPier(){const el=F.pier,po=F.porto.value,L=piersDe(po),cur=el.dataset.want??el.value;delete el.dataset.want;const all=cur&&!L.includes(cur)?[...L,cur]:L;
-  el.innerHTML=`<option value="">${!po?'Escolha o porto primeiro':L.length?'Escolha…':'Nenhum píer cadastrado para este porto'}</option>`+all.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`).join('');el.value=cur||''}
+  el.innerHTML=`<option value="">${!po?'Escolha o porto primeiro':L.length?'Escolha…':'Nenhum píer cadastrado para este porto'}</option>`+all.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=cur||''}
 const placasOk=(m,t)=>cadL(t).filter(p=>!(p.ops||[]).length||(p.ops||[]).some(o=>m.includes(o))).map(p=>p.nome);
 const semCad=t=>`<p class="meta" style="margin:0">Nenhum ${t} cadastrado. <a href="#cadastros">Abrir Cadastros</a></p>`;
 function fillSel(name,list){const el=F[name],cur=el.dataset.want??el.value;delete el.dataset.want;const all=uniq([...list,cur]);
-  el.innerHTML=`<option value="">${list.length?'Escolha…':'Nada cadastrado'}</option>`+all.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`).join('');el.value=cur||'';
+  el.innerHTML=`<option value="">${list.length?'Escolha…':'Nada cadastrado'}</option>`+all.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=cur||'';
   const h=$('#h-'+name);if(h)h.hidden=!!list.length}
 const setV=(n,v)=>{const el=F[n];if(el.tagName==='SELECT')el.dataset.want=v||'';el.value=v||''};
 const pick=(g,list,on,multi,ph)=>{const txt=on.length?on.join(', '):ph;
@@ -616,7 +616,7 @@ const fNegs=()=>ehMistoF()?[F.negS.value,F.negG.value].filter(Boolean):(F.neg.va
 function toggles(){const ns=fNegs(),mx=ehMistoF();$('#negUm').hidden=mx;$('#negMix').hidden=!mx;$('#cashBox').hidden=!ns.includes('cash');$('#fatBox').hidden=!ns.includes('faturado');$('#pagBox').hidden=F.mesma.checked;$('#fatNota').textContent=`O navio entra no Faturamento com a tarefa de pedir a instrução de faturamento (responsável: ${resp()}).`}
 const campos=['inicio','navio','porto','pier','agencia','pagadora','obs'];const camposRasc=campos.filter(c=>c!=='inicio');
 function salvaRasc(){if(editId)return;const o={mats:fMats(),neg:F.neg.value,negS:F.negS.value,negG:F.negG.value,mesma:F.mesma.checked,sel};for(const c of campos)o[c]=F[c].value;try{localStorage.setItem('coletas.sb.rasc',JSON.stringify(o))}catch(e){}}
-function resetForm(){F.reset();editId=null;delete F.inicio.dataset.mexeu;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=hoje();
+function resetForm(){F.reset();for(const n of ['porto','pier','agencia','pagadora']){F[n].value='';delete F[n].dataset.want}for(const i of $$('#form input[type=radio]'))i.checked=false;F.mesma.checked=true;editId=null;delete F.inicio.dataset.mexeu;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=hoje();
   F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Abrir coleta';$('#fLead').textContent='Depois de aberta, motoristas e ajudantes marcam no app que participaram e o horário de chegada à base.';
   $('#fSubmit').textContent='Abrir coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
   let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
