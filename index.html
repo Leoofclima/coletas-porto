@@ -237,7 +237,7 @@ body.campo nav.tabs{display:none}
     <label class="chip"><input type="radio" name="negG" value="faturado"><span>Faturado</span></label></div>
   </div></fieldset>
   <div class="box" id="cashBox" hidden>
-    <div class="f"><label for="valor">Valor recebido em dinheiro</label><div class="qty"><input id="valor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="BRL">R$</option><option value="USD">US$</option></select></div>
+    <div class="f"><label for="valor">Valor recebido em dinheiro</label><div class="qty"><input id="valor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="USD" selected>US$</option><option value="BRL">R$</option></select></div>
     <small class="meta" id="cashNota">Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.</small></div>
   </div>
   <div class="box" id="fatBox" hidden>
@@ -614,13 +614,13 @@ function rFimQ(){const m=fMats(),old=editId?R.coletas.find(r=>r.id===editId):nul
 const ehMistoF=()=>{const m=fMats();return m.includes('sludge')&&m.includes('garbage')};
 const fNegs=()=>ehMistoF()?[F.negS.value,F.negG.value].filter(Boolean):(F.neg.value?[F.neg.value]:[]);
 function toggles(){const ns=fNegs(),mx=ehMistoF();$('#negUm').hidden=mx;$('#negMix').hidden=!mx;$('#cashBox').hidden=!ns.includes('cash');$('#fatBox').hidden=!ns.includes('faturado');$('#pagBox').hidden=F.mesma.checked;$('#fatNota').textContent=`O navio entra no Faturamento com a tarefa de pedir a instrução de faturamento (responsável: ${resp()}).`}
-const campos=['inicio','navio','porto','pier','agencia','pagadora','obs'];
+const campos=['inicio','navio','porto','pier','agencia','pagadora','obs'];const camposRasc=campos.filter(c=>c!=='inicio');
 function salvaRasc(){if(editId)return;const o={mats:fMats(),neg:F.neg.value,negS:F.negS.value,negG:F.negG.value,mesma:F.mesma.checked,sel};for(const c of campos)o[c]=F[c].value;try{localStorage.setItem('coletas.sb.rasc',JSON.stringify(o))}catch(e){}}
-function resetForm(){F.reset();editId=null;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=hoje();
+function resetForm(){F.reset();editId=null;delete F.inicio.dataset.mexeu;sel={mot:'',aj:[],cav:'',car:'',bau:''};F.inicio.value=hoje();
   F.classList.remove('editando');if(typeof tab!=='undefined'&&tab==='nova')$('#hTit').textContent='Nova coleta';$('#fTitle').textContent='Abrir coleta';$('#fLead').textContent='Depois de aberta, motoristas e ajudantes marcam no app que participaram e o horário de chegada à base.';
   $('#fSubmit').textContent='Abrir coleta';$('#fCancel').hidden=true;$('#fimBox').hidden=true;$('#cashNota').textContent='Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.';
   let o=null;try{o=JSON.parse(localStorage.getItem('coletas.sb.rasc')||'null')}catch(e){}
-  if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of campos)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=mesmoMat(i.value,o.mats);F.neg.value=o.neg||'';F.negS.value=o.negS||'';F.negG.value=o.negG||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
+  if(o&&(o.navio||o.agencia||(o.mats||[]).length)){for(const c of camposRasc)if(o[c]!=null)setV(c,o[c]);for(const i of $$('#form input[name=mat]'))i.checked=mesmoMat(i.value,o.mats);F.neg.value=o.neg||'';F.negS.value=o.negS||'';F.negG.value=o.negG||'';F.mesma.checked=o.mesma!==false;if(o.sel)sel={mot:o.sel.mot||'',aj:o.sel.aj||[],cav:o.sel.cav||'',car:o.sel.car||'',bau:o.sel.bau||''}}
   toggles();rChips()}
 function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();editId=id;
   for(const c of ['navio','porto','pier','agencia','obs'])setV(c,r[c]);F.inicio.value=loc(r.inicio).slice(0,10);
@@ -631,7 +631,7 @@ function editar(id){const r=R.coletas.find(x=>x.id===id);if(!r)return;F.reset();
   $('#cashNota').textContent=r.cashLancado?'Valor já informado. Preencha só se precisar corrigir.':'Entra no controle de caixa.';
   F.classList.add('editando');$('#hTit').textContent='Editar coleta';$('#fTitle').textContent='Editar coleta';$('#fLead').textContent=`${r.navio} · iniciada em ${fmtD(r.inicio)}`;
   $('#fSubmit').textContent='Salvar alterações';$('#fCancel').hidden=false;toggles();rChips();rFimQ();location.hash='nova';scrollTo(0,0)}
-F.addEventListener('input',salvaRasc);
+F.addEventListener('input',e=>{if(e.target===F.inicio)F.inicio.dataset.mexeu='1';salvaRasc()});
 F.addEventListener('change',e=>{if(e.target.name==='porto'){F.pier.value='';fillPier()}if(e.target.name==='mat'){const m=fMats();if(sel.cav&&!placasOk(m,'cavalo').includes(sel.cav))sel.cav='';if(sel.car&&!placasOk(m,'carreta').includes(sel.car))sel.car='';if(!soBau(m))sel.bau='';rChips();rFimQ()}toggles();salvaRasc()});
 $('#fCancel').addEventListener('click',()=>{const back=editId;resetForm();location.hash=back?'historico':'nova'});
 F.addEventListener('submit',e=>{e.preventDefault();
@@ -804,7 +804,7 @@ function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>
     ${abertos.has(r.id)?`<div class="fimf">
       <div class="f"><label>Término</label><input type="datetime-local" ${k('fim')} value="${esc(val('fim:'+r.id,loc(Date.now())))}"></div>
       ${mats(r).map(x=>`<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" ${k('q_'+x)} value="${esc(val('q_'+x+':'+r.id))}" aria-label="Quantidade ${MAT[x]}"><select ${k('u_'+x)} aria-label="Unidade">${opts(UN,val('u_'+x+':'+r.id,'m³'))}</select></div></div>`).join('')}
-      ${temNeg(r,'cash')&&!r.cashLancado?`<div class="f"><label>Valor recebido em dinheiro</label><div class="qty"><input inputmode="decimal" ${k('cv')} value="${esc(val('cv:'+r.id))}" placeholder="0,00" aria-label="Valor"><select ${k('cm')} aria-label="Moeda">${opts([['BRL','R$'],['USD','US$']],val('cm:'+r.id,'BRL'))}</select></div></div>`:''}
+      ${temNeg(r,'cash')&&!r.cashLancado?`<div class="f"><label>Valor recebido em dinheiro</label><div class="qty"><input inputmode="decimal" ${k('cv')} value="${esc(val('cv:'+r.id))}" placeholder="0,00" aria-label="Valor"><select ${k('cm')} aria-label="Moeda">${opts([['USD','US$'],['BRL','R$']],val('cm:'+r.id,'USD'))}</select></div></div>`:''}
       <div class="f"><label>Observações finais</label><textarea ${k('ob')}>${esc(val('ob:'+r.id))}</textarea></div>
       <div class="acts"><button class="btn" data-a="concluir" data-id="${id}">Concluir coleta</button><button class="btn sec" data-a="fechar" data-id="${id}">Voltar</button></div></div>`
     :cancelAb.has(r.id)?`<div class="cancelf"><div class="f" style="margin-bottom:12px"><label>Motivo do cancelamento *</label><textarea ${k('mc')} placeholder="Ex.: navio desatracou antes da coleta">${esc(val('mc:'+r.id))}</textarea></div>
@@ -929,7 +929,7 @@ function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()]
   const P=pendCx();
   $('#cxPend').innerHTML=P.length?`<div class="card" style="border-color:var(--warn)"><h3 style="font-size:22px">Coletas in cash sem valor (${P.length})</h3><p class="meta" style="margin:2px 0 4px">A equipe não informou o valor destas. Lance aqui para entrarem no caixa.</p>${P.map(r=>{const id=esc(r.id);
     return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(motDe(r)||'—')}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
-    <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><select data-k="pm:${id}" aria-label="Moeda">${opts([['BRL','R$'],['USD','US$']],val('pm:'+r.id,r.cashMoeda||'BRL'))}</select><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
+    <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><select data-k="pm:${id}" aria-label="Moeda">${opts([['USD','US$'],['BRL','R$']],val('pm:'+r.id,r.cashMoeda||'USD'))}</select><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
   $('#cxMes').innerHTML=ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}"${m===cxMes?' selected':''}>${new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');
   const L=noMes.sort((a,b)=>b.data-a.data);
   $('#cxList').innerHTML=L.length?L.map(e=>{const id=esc(e.id),s=e.tipo==='saida';
@@ -1160,7 +1160,7 @@ function render(){const a=document.activeElement,k=a?.dataset?.k,ss=a?.selection
   $('#c-cx').textContent=dono?pendCx().length||'':'';
   $('#mi-caixa').hidden=!dono;$('#mi-painel').hidden=!adm;$('#mi-alim').hidden=!sup;$('#c-cad').textContent=adm?equipe.filter(p=>p.status==='pendente').length||'':'';
   $('#c-mais').textContent=((+$('#c-cx').textContent||0)+(+$('#c-cad').textContent||0))||'';
-  if(tab==='nova'){rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='alimentacao')rAlim();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
+  if(tab==='nova'){if(!editId&&F.inicio.dataset.dia!==hoje()&&!F.inicio.dataset.mexeu){F.inicio.value=hoje();F.inicio.dataset.dia=hoje()}rChips();toggles()}else if(tab==='campo')rCampo();else if(tab==='andamento')rAnd();else if(tab==='faturamento')rFat();else if(tab==='caixa')rCx();else if(tab==='alimentacao')rAlim();else if(tab==='historico')rHist();else if(tab==='painel')rPainel();else if(tab==='cadastros')rCad();
   if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&el!==a){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)draft[k]=e.target.value});
 document.addEventListener('keydown',e=>{const t=e.target,en=t.dataset?.en,eq=t.dataset?.eqn;if(!en&&!eq)return;
@@ -1243,14 +1243,14 @@ document.addEventListener('click',async e=>{
   if(a==='concluir'){if(!r.agencia||!negOk(r)){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}if(chkAviso(r))return;const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
     for(const x of mats(r))qtd[x]={q:num(g('q_'+x)),u:val('u_'+x+':'+id,'m³')};
     const d={...r,fim,qtd,status:'finalizada',obsFim:String(g('ob')).trim()},cv=num(g('cv'));
-    if(temNeg(r,'cash')&&cv!==''){d.cashLancado=true;d.cashValor=cv;d.cashMoeda=val('cm:'+id,'BRL')}
+    if(temNeg(r,'cash')&&cv!==''){d.cashLancado=true;d.cashValor=cv;d.cashMoeda=val('cm:'+id,'USD')}
     for(const k of Object.keys(draft))if(k.endsWith(':'+id))delete draft[k];abertos.delete(id);grava('coletas',d);
     msg('Coleta finalizada.');return}
   if(a==='confCancel'){const mot=String(val('mc:'+id)).trim();if(!mot){msg('Escreva o motivo do cancelamento.',true);document.querySelector(`[data-k="mc:${CSS.escape(id)}"]`)?.focus();return}
     delete draft['mc:'+id];cancelAb.delete(id);grava('coletas',{...r,status:'cancelada',motivoCancel:mot,canceladaEm:Date.now(),canceladoPor:meId});msg('Coleta cancelada. Está no Histórico, em Canceladas.');return}
   if(a==='reabrir'){const d={...r,status:'andamento'};delete d.motivoCancel;delete d.canceladaEm;delete d.canceladoPor;grava('coletas',d);msg('Coleta reaberta em Em andamento.');return}
   if(a==='lancar'){const v=num(val('pv:'+id,nfmt(r.cashValor)));if(v===''||!v){msg('Informe o valor.',true);return}
-    grava('coletas',{...r,cashValor:v,cashMoeda:val('pm:'+id,'BRL'),cashLancado:true});
+    grava('coletas',{...r,cashValor:v,cashMoeda:val('pm:'+id,'USD'),cashLancado:true});
     delete draft['pv:'+id];delete draft['pm:'+id];msg('Valor lançado no caixa.');return}
   if(a==='mail'){mailId=mailId===id?null:id;render();return}
   if(a==='enviarMail'){enviaMail(r);return}
