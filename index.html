@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coletas no porto</title>
 <meta name="theme-color" content="#0B3B20">
+<script>try{var t=localStorage.getItem('coletas.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -72,7 +73,7 @@ body:not(.fora) #auth{display:none}
   <div class="hr"><span class="st" id="st"><i></i><span id="stTxt">Conectando…</span></span>
     <span id="quem" hidden><button class="av" id="avBtn" type="button" aria-label="Minha conta" aria-expanded="false" aria-controls="contaMenu">··</button></span></div>
 </div>
-<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="menuPush" type="button" data-a="push">Ativar notificações</button><button class="btn sec sm" id="trocaSenha" type="button">Trocar minha senha</button><button class="btn sec sm" id="sair" type="button">Sair</button></div>
+<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="menuPush" type="button" data-a="push">Ativar notificações</button><button class="btn sec sm" id="temaBtn" type="button">Modo escuro</button><button class="btn sec sm" id="trocaSenha" type="button">Trocar minha senha</button><button class="btn sec sm" id="sair" type="button">Sair</button></div>
 </header>
 <nav class="tabs" aria-label="Seções"><div class="in">
   <a href="#andamento" id="t-andamento"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="n" id="c-and"></span></span>Andamento</a>
@@ -1382,6 +1383,11 @@ $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#
   const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
 const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.filaP');localStorage.removeItem('coletas.sb.filaC')}catch(e){}location.replace(location.href.split('#')[0])};
 $('#sair').addEventListener('click',sair);
+// modo claro / escuro: começa seguindo o celular; depois de escolher, fica guardado neste aparelho
+const temaAtual=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const rTema=()=>{$('#temaBtn').textContent=temaAtual()==='dark'?'Modo claro':'Modo escuro'};
+$('#temaBtn').addEventListener('click',()=>{const n=temaAtual()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('coletas.tema',n)}catch(e){}rTema()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',rTema);rTema();
 $('#novaVolta').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(session&&db){tela('app');document.body.classList.toggle('campo',campo);rota()}else tela('aLogin')});
 $('#trocaSenha').addEventListener('click',()=>{$('#contaMenu').hidden=true;$('#aNovaSenha').value='';$('#novaMsg').textContent='';tela('aNova')});
 $('#avBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#contaMenu'),ab=m.hidden;m.hidden=!ab;$('#avBtn').setAttribute('aria-expanded',String(ab))});
