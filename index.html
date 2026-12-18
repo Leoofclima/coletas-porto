@@ -72,7 +72,7 @@ body:not(.fora) #auth{display:none}
   <div class="hr"><span class="st" id="st"><i></i><span id="stTxt">Conectando…</span></span>
     <span id="quem" hidden><button class="av" id="avBtn" type="button" aria-label="Minha conta" aria-expanded="false" aria-controls="contaMenu">··</button></span></div>
 </div>
-<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="menuPush" type="button" data-a="push">Ativar notificações</button><button class="btn sec sm" id="sair" type="button">Sair</button></div>
+<div class="contaMenu" id="contaMenu" hidden><span class="meta" style="margin:0">Conectado como</span><b id="quemTxt" style="overflow-wrap:anywhere"></b><button class="btn sec sm" id="menuPush" type="button" data-a="push">Ativar notificações</button><button class="btn sec sm" id="trocaSenha" type="button">Trocar minha senha</button><button class="btn sec sm" id="sair" type="button">Sair</button></div>
 </header>
 <nav class="tabs" aria-label="Seções"><div class="in">
   <a href="#nova" id="t-nova"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Nova</a>
@@ -91,10 +91,10 @@ body:not(.fora) #auth{display:none}
   <div class="marca"><h1>Coletas no porto</h1><p>Sludge, garbage e slop · São Luís</p></div>
   <div id="aLogin">
     <h2 id="aTit">Entrar</h2>
-    <p class="lead" id="aLead">Entre com seu e-mail e senha. Primeira vez? Crie sua conta e aguarde o administrador liberar.</p>
+    <p class="lead" id="aLead">Entre com seu usuário ou e-mail e a senha. Primeira vez? Crie sua conta e aguarde o administrador liberar.</p>
     <form class="card" id="fLogin" novalidate>
       <div class="f" id="nomeBox" hidden><label for="aNome">Seu nome</label><input id="aNome" autocomplete="name"></div>
-      <div class="f"><label for="aEmail">E-mail</label><input type="email" id="aEmail" autocomplete="email" inputmode="email"></div>
+      <div class="f"><label for="aEmail">Usuário ou e-mail</label><input id="aEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="jardel.franca ou nome@empresa.com"><p class="meta" id="userDica" hidden style="margin:6px 0 0">Motorista ou ajudante: crie um usuário simples, como <b>jardel.franca</b>. Supervisor e escritório: use o e-mail.</p></div>
       <div class="f"><label for="aSenha">Senha</label><input type="password" id="aSenha" autocomplete="current-password"></div>
       <label class="chk" style="margin:-4px 0 6px"><input type="checkbox" id="aLembrar" checked> Manter conectado neste aparelho</label>
       <p id="authMsg" role="status"></p>
@@ -107,7 +107,7 @@ body:not(.fora) #auth{display:none}
     <form class="card" id="fNova" novalidate>
       <div class="f"><label for="aNovaSenha">Nova senha (mínimo 6 caracteres)</label><input type="password" id="aNovaSenha" autocomplete="new-password"></div>
       <p id="novaMsg" role="status" style="font-weight:600"></p>
-      <button class="btn" style="width:100%">Salvar nova senha</button>
+      <button class="btn" style="width:100%">Salvar nova senha</button><button type="button" class="btn sec" id="novaVolta" style="width:100%;margin-top:8px">Voltar</button>
     </form>
   </div>
   <div id="aSem" hidden>
@@ -176,7 +176,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 .acts .btn:first-child{flex:1 1 200px}
 body.campo nav.tabs{display:none}
 .pushB{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--g);border-radius:14px;padding:14px;margin:4px 0 14px;box-shadow:inset 4px 0 0 var(--g)}
-.pushB p{margin:0;flex:1 1 220px}.pushB .acts{margin:0}
+.pushB p{margin:0;flex:1 1 220px}
+.novaS{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:var(--gl);color:var(--g2);font-size:14px}.pushB .acts{margin:0}
 .eqL{display:grid;gap:8px;margin-top:10px}
 .eqI{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .eqI.eu{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
@@ -520,7 +521,7 @@ const osTag=r=>`<span class="os">${r.numero?'OS '+osN(r):'OS aguardando envio'}<
 const matTxt=r=>mats(r).map(m=>{const q=r.qtd?.[m];return MAT[m]+(q&&q.q!==''&&q.q!=null?` ${nfmt(q.q)} ${q.u||''}`:'')});
 const F=$('#form'),COLS=['coletas','cad','caixa'];
 let R={coletas:[],cad:[],caixa:[],part:[]},remote={coletas:[],cad:[],caixa:[]},remoteP=[];
-let carregou=false,meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
+const senhaNova={};let carregou=false,meFuncao='',sup=false,campo=false,meNomeFull='',edP=null;const novaP=new Set();
 let db=null,meId='',dono=false,adm=false,ligado=false,editId=null,tab='nova',finS='fazer',busca='',lim=60,delKey=null,cxMes=hoje().slice(0,7),mailId=null;
 let sel={mot:'',aj:[],cav:'',car:'',bau:''},openPick=null;
 const draft={},abertos=new Set(),histAb=new Set(),cancelAb=new Set();let histS='todas';
@@ -977,15 +978,16 @@ async function salvaEq(email){const p=equipe.find(z=>z.email===email);if(!p)retu
 const GRUPOS=[['cavalo','Placas de cavalo (sludge / slop)','Ex.: ABC1D23'],['carreta','Placas de carreta / tanque (sludge / slop)','Ex.: DEF4G56'],['bau','Placas de caminhão baú (garbage)','Ex.: GHI7J89'],['porto','Portos','Ex.: Itaqui'],['agencia','Agências','Nome da agência']];
 function rCad(){$('#cadList').innerHTML=pushCard()+(adm?(()=>{const pend=equipe.filter(p=>p.status==='pendente'),ativos=equipe.filter(p=>p.status==='ativo'),bloq=equipe.filter(p=>p.status==='bloqueado');
     const nm=p=>editEq===p.email?`<span class="edrow" style="flex:1 1 240px"><input data-k="eqn:${esc(p.email)}" data-eqn="${esc(p.email)}" value="${esc(val('eqn:'+p.email,p.nome||''))}" placeholder="Nome" aria-label="Nome"><button class="btn sm" data-a="sveq" data-e="${esc(p.email)}">Salvar</button><button class="btn sec sm" data-a="cxcad">Cancelar</button></span>`
-      :`<span style="overflow-wrap:anywhere;flex:1 1 180px"><button class="nomeEd" data-a="edeq" data-e="${esc(p.email)}" title="Toque para editar o nome">${esc(p.nome||p.email||'(sem e-mail)')}</button>${p.email===meEmail?' <b>(você)</b>':''}${p.nome?`<br><span class="meta">${esc(p.email)}</span>`:''}</span>`;
+      :`<span style="overflow-wrap:anywhere;flex:1 1 180px"><button class="nomeEd" data-a="edeq" data-e="${esc(p.email)}" title="Toque para editar o nome">${esc(p.nome||mostraLogin(p.email)||'(sem e-mail)')}</button>${p.email===meEmail?' <b>(você)</b>':''}${p.nome?`<br><span class="meta">${ehUser(p.email)?'usuário ':''}${esc(mostraLogin(p.email))}</span>`:''}${senhaNova[p.email]?`<br><span class="novaS">Senha nova: <b>${esc(senhaNova[p.email])}</b> · passe para ${esc((p.nome||'').split(' ')[0]||'a pessoa')}</span>`:''}</span>`;
+    const bSenha=p=>ehUser(p.email)?`<button class="btn sec sm" data-a="eqsenha" data-e="${esc(p.email)}" title="Gerar uma senha nova">${delKey==='sn:'+p.email?'Confirmar':'Nova senha'}</button>`:'';
     const fnSel=p=>`<select class="mini" data-fn="${esc(p.email)}" aria-label="Função de ${esc(p.nome||p.email)}" style="flex:0 0 150px;min-height:44px;height:44px"${p.email===meEmail?' disabled':''}>${['supervisor','motorista','ajudante','escritorio'].map(f=>`<option value="${f}"${(p.funcao||'ajudante')===f?' selected':''}>${FN[f]}</option>`).join('')}</select>`;
     const tg=(p,c,t)=>`<button class="op${p[c]?' on':''}" data-a="eqtg" data-c="${c}" data-e="${esc(p.email)}" aria-pressed="${!!p[c]}"${p.email===meEmail?' disabled':''}>${t}</button>`;
     return `<div class="card cad" id="eqCard"><h3>Pedidos de acesso${pend.length?` (${pend.length})`:''}</h3>
     <p class="meta" style="margin:-4px 0 10px">Quem cria uma conta no site aparece aqui. Libere quem é da equipe.</p>
-    ${pend.map(p=>`<div class="it">${nm(p)}${fnSel(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
+    ${pend.map(p=>`<div class="it">${nm(p)}${fnSel(p)}${bSenha(p)}<button class="btn sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button><button class="btn red sm" data-a="eqst" data-s="bloqueado" data-e="${esc(p.email)}">Recusar</button></div>`).join('')||'<p class="meta">Nenhum pedido aguardando.</p>'}</div>
     <div class="card cad"><h3>Equipe com acesso (${ativos.length})</h3>
     <p class="meta" style="margin:-4px 0 10px"><b>Supervisor</b>: abre e finaliza coletas. <b>Motorista</b> e <b>Ajudante</b>: marcam participação, chegada e saída. <b>Escritório</b>: faturamento, sem abrir coletas. <b>Caixa</b>: vê e lança no caixa interno. <b>Admin</b>: vê o caixa e libera acessos.</p>
-    ${ativos.map(p=>`<div class="it">${nm(p)}${fnSel(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">×</button>`}</div>`).join('')}
+    ${ativos.map(p=>`<div class="it">${nm(p)}${fnSel(p)}${bSenha(p)}${tg(p,'caixa','Caixa')}${tg(p,'admin','Admin')}${p.email===meEmail?'':`<button class="x" data-a="eqbloq" data-e="${esc(p.email)}" aria-label="Bloquear ${esc(p.email)}" title="Bloquear acesso">×</button>`}</div>`).join('')}
     ${bloq.length?`<h3 style="margin-top:16px;font-size:18px">Bloqueados / recusados</h3>${bloq.map(p=>`<div class="it">${nm(p)}<button class="btn sec sm" data-a="eqst" data-s="ativo" data-e="${esc(p.email)}">Liberar</button></div>`).join('')}`:''}</div>`})():'')+GRUPOS.map(([t,tit,ph])=>{const L=cadL(t);
   return `<div class="card cad"><h3>${tit}</h3>${t==='cavalo'||t==='carreta'?'<p class="meta" style="margin:-4px 0 10px">Se uma placa só trabalha com sludge ou só com slop, marque aqui. Sem marcação, aparece nas duas.</p>':''}
   <div class="add"><input data-k="add:${t}" value="${esc(val('add:'+t))}" placeholder="${ph}" aria-label="${ph}"${ehPlaca(t)?' autocapitalize="characters"':''}><button class="btn sm" data-a="add" data-t="${t}">Adicionar</button></div>
@@ -1056,6 +1058,11 @@ document.addEventListener('click',async e=>{
     confirmaSenha('Remover cadastro',`Remover ${rot} "${x.nome}"? As coletas antigas continuam com esse nome.`,'Remover',async()=>{apaga('cad',id);msg(`"${x.nome}" removido.`)});return}
   if(a==='conf'){if(id.startsWith('col:')){const r=R.coletas.find(z=>z.id===id.slice(4));if(r)grava('coletas',{...r,cashConf:b.checked})}else{const x=R.caixa.find(z=>z.id===id);if(x)grava('caixa',{...x,conferido:b.checked})}return}
   if(a==='delcx'){dois('cx:'+id,()=>{apaga('caixa',id);msg('Lançamento excluído.')});return}
+  if(a==='eqsenha'){const em=b.dataset.e;dois('sn:'+em,async()=>{const al='abcdefghjkmnpqrstuvwxyz',r=crypto.getRandomValues(new Uint32Array(7));
+      const nova=[0,1,2].map(i=>al[r[i]%al.length]).join('')+[3,4,5,6].map(i=>r[i]%10).join('');msg('Gerando senha nova…');
+      const {data,error}=await sb.functions.invoke('coletas-admin',{body:{acao:'senha',email:em,senha:nova}});
+      if(error||!data?.ok){msg('Não foi possível trocar a senha'+(data?.erro?': '+data.erro:'.'),true);return}
+      senhaNova[em]=nova;render();msg('Senha nova criada. Passe para a pessoa; ela pode trocar depois no menu da conta.')});return}
   if(a==='novaP'){novaP.add(id);render();return}
   if(a==='edP'){edP=id;render();return}
   if(a==='cxP'){if(b.dataset.novo)novaP.delete(id);else edP=null;render();return}
@@ -1132,7 +1139,7 @@ async function carregaTudo(){let ok=true;const cols=dono?COLS:['coletas','cad'];
   const pr=rs[cols.length]||{};if(pr.error)ok=false;else remoteP=pr.data||[];
   if(ok)carregou=true;mergeP();ligado=ok;merge();envia();enviaP()}
 function quemSou(u){meId=u.id;meEmail=String(u.email||'').toLowerCase();
-  $('#quemTxt').textContent=meEmail;$('#quem').hidden=false;
+  $('#quemTxt').textContent=mostraLogin(meEmail);$('#quem').hidden=false;
   meNome=String(u.user_metadata?.nome||'').trim().split(/\s+/)[0]||'';meNomeFull=String(u.user_metadata?.nome||'').trim()||meEmail.split('@')[0];
   const ini=String(u.user_metadata?.nome||meEmail).trim().split(/[\s@._-]+/).filter(Boolean);$('#avBtn').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase()}
 function aplicaMembro(eq){adm=!!eq.admin;dono=adm||!!eq.caixa;meFuncao=adm&&!['motorista','ajudante'].includes(eq.funcao)?'supervisor':(eq.funcao||'ajudante');sup=adm||meFuncao==='supervisor';campo=!adm&&['motorista','ajudante'].includes(meFuncao);
@@ -1148,7 +1155,7 @@ async function iniciar(session){if(!valida(session)){tela('aLogin');return}const
   let memb=null;try{memb=JSON.parse(localStorage.getItem('coletas.sb.membro')||'null')}catch(e){}
   abreRapido(u);
   let {data:eq,error}=await sb.from('equipe').select('email,admin,caixa,status,funcao').eq('email',meEmail).maybeSingle();
-  const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.cache')}catch(e){}db=null;rapido=false;R={coletas:[],cad:[],caixa:[],part:[]};remote={coletas:[],cad:[],caixa:[]};remoteP=[];document.body.classList.remove('campo');$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=meEmail;tela('aSem')};
+  const sem=(tit,txt)=>{try{localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.cache')}catch(e){}db=null;rapido=false;R={coletas:[],cad:[],caixa:[],part:[]};remote={coletas:[],cad:[],caixa:[]};remoteP=[];document.body.classList.remove('campo');$('#semTit').textContent=tit;$('#semTxt').textContent=txt;$('#semEmail').textContent=mostraLogin(meEmail);tela('aSem')};
   if(!error&&!eq){const nome=String(u.user_metadata?.nome||'').trim();const r=await sb.from('equipe').insert({email:meEmail,nome:nome||null});
     if(r.error&&!/duplicate/i.test(r.error.message||'')){sem('Não foi possível enviar o pedido','Tente de novo em instantes.');return}
     sem('Pedido de acesso enviado','O administrador precisa liberar seu acesso. Quando ele liberar, toque em Tentar de novo.');return}
@@ -1169,20 +1176,28 @@ async function iniciar(session){if(!valida(session)){tela('aLogin');return}const
   setInterval(()=>{envia();enviaP()},30000);
   addEventListener('online',()=>{carregaTudo()});addEventListener('offline',status);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregaTudo()})}
-$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value;
-  if(!em||!pw){aMsg('Preencha e-mail e senha.');return}aMsg('Entrando…',true);marcaLembrar();
+const DOM_EQ='equipe.leolima.dev.br';
+const limpaUser=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'');
+const paraEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:(limpaUser(v)?limpaUser(v)+'@'+DOM_EQ:'')};
+const ehUser=em=>String(em||'').endsWith('@'+DOM_EQ);
+const mostraLogin=em=>ehUser(em)?String(em).split('@')[0]:String(em||'');
+const userOk=v=>/^[a-z0-9][a-z0-9._-]{2,29}$/.test(limpaUser(v));
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=paraEmail($('#aEmail').value),pw=$('#aSenha').value;
+  if(!em||!pw){aMsg('Preencha usuário (ou e-mail) e senha.');return}aMsg('Entrando…',true);marcaLembrar();
   const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
-  if(error){aMsg(/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e depois entre.':/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message);return}
+  if(error){aMsg(/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e depois entre.':/invalid/i.test(error.message)?(ehUser(em)?'Usuário ou senha incorretos.':'E-mail ou senha incorretos.'):'Não foi possível entrar: '+error.message);return}
   iniciar(data.session)});
-$('#bCriar').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#aSenha').value,nome=$('#aNome').value.trim();
-  if($('#nomeBox').hidden){$('#nomeBox').hidden=false;$('#bVoltaLogin').hidden=false;$('#bCriar').textContent='Criar minha conta';$('#bEntrar').hidden=true;$('#aTit').textContent='Criar conta';$('#aSenha').autocomplete='new-password';aMsg('Preencha seu nome, e-mail e uma senha.',true);$('#aNome').focus();return}
+$('#bCriar').addEventListener('click',async()=>{const bruto=$('#aEmail').value.trim(),em=paraEmail(bruto),pw=$('#aSenha').value,nome=$('#aNome').value.trim();
+  if($('#nomeBox').hidden){$('#nomeBox').hidden=false;$('#bVoltaLogin').hidden=false;$('#bCriar').textContent='Criar minha conta';$('#bEntrar').hidden=true;$('#aTit').textContent='Criar conta';$('#aSenha').autocomplete='new-password';$('#userDica').hidden=false;aMsg('Preencha seu nome, um usuário (ou e-mail) e uma senha.',true);$('#aNome').focus();return}
   if(!nome){aMsg('Digite seu nome.');return}
-  if(!em){aMsg('Digite seu e-mail.');return}if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);marcaLembrar();
+  if(!bruto){aMsg('Crie um usuário ou digite seu e-mail.');return}
+  if(!bruto.includes('@')&&!userOk(bruto)){aMsg('O usuário precisa ter de 3 a 30 letras ou números, sem espaços. Pode usar ponto, como jardel.franca.');return}
+  if(pw.length<6){aMsg('Escolha uma senha com pelo menos 6 caracteres.');return}aMsg('Criando acesso…',true);marcaLembrar();
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0],data:{nome}}});
-  if(error){aMsg(/registered|exists/i.test(error.message)?'Esse e-mail já tem conta. Use Entrar ou Esqueci a senha.':'Não foi possível criar: '+error.message);return}
-  if(data.session)iniciar(data.session);else aMsg('Conta criada. Enviamos um link de confirmação para seu e-mail: abra o link e depois entre aqui.',true)});
-$('#bVoltaLogin').addEventListener('click',()=>{$('#nomeBox').hidden=true;$('#bEntrar').hidden=false;$('#bCriar').textContent='Primeira vez? Criar conta';$('#aTit').textContent='Entrar';$('#bVoltaLogin').hidden=true;$('#authMsg').textContent=''});
-$('#bEsqueci').addEventListener('click',async()=>{const em=$('#aEmail').value.trim().toLowerCase();if(!em){aMsg('Digite seu e-mail acima e toque de novo em Esqueci a senha.');return}
+  if(error){aMsg(/registered|exists/i.test(error.message)?(ehUser(em)?'Esse usuário já existe. Escolha outro, ou toque em Já tenho conta.':'Esse e-mail já tem conta. Use Entrar ou Esqueci a senha.'):'Não foi possível criar: '+error.message);return}
+  if(data.session)iniciar(data.session);else if(ehUser(em))aMsg('Conta criada. Toque em Já tenho conta e entre com seu usuário e senha.',true);else aMsg('Conta criada. Enviamos um link de confirmação para seu e-mail: abra o link e depois entre aqui.',true)});
+$('#bVoltaLogin').addEventListener('click',()=>{$('#nomeBox').hidden=true;$('#userDica').hidden=true;$('#bEntrar').hidden=false;$('#bCriar').textContent='Primeira vez? Criar conta';$('#aTit').textContent='Entrar';$('#bVoltaLogin').hidden=true;$('#authMsg').textContent=''});
+$('#bEsqueci').addEventListener('click',async()=>{const bruto=$('#aEmail').value.trim();if(bruto&&!bruto.includes('@')){aMsg('Quem entra com usuário: peça ao administrador uma senha nova pelo app.');return}const em=bruto.toLowerCase();if(!em){aMsg('Digite seu e-mail acima e toque de novo em Esqueci a senha. Quem entra com usuário: peça ao administrador uma senha nova.');return}
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
   aMsg(error?'Não foi possível enviar: '+error.message:'Se esse e-mail tiver acesso, enviamos um link para criar uma nova senha.',!error)});
 $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#aNovaSenha').value;if(pw.length<6){$('#novaMsg').textContent='Mínimo 6 caracteres.';return}
@@ -1190,6 +1205,8 @@ $('#fNova').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#
   const {data:{session}}=await sb.auth.getSession();if(session)iniciar(session);else tela('aLogin')});
 const sair=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('coletas.sb.cache');localStorage.removeItem('coletas.sb.membro');localStorage.removeItem('coletas.sb.filaP')}catch(e){}location.replace(location.href.split('#')[0])};
 $('#sair').addEventListener('click',sair);
+$('#novaVolta').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(session&&db){tela('app');document.body.classList.toggle('campo',campo);rota()}else tela('aLogin')});
+$('#trocaSenha').addEventListener('click',()=>{$('#contaMenu').hidden=true;$('#aNovaSenha').value='';$('#novaMsg').textContent='';tela('aNova')});
 $('#avBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#contaMenu'),ab=m.hidden;m.hidden=!ab;$('#avBtn').setAttribute('aria-expanded',String(ab))});
 document.addEventListener('click',e=>{if(!$('#contaMenu').hidden&&!e.target.closest('#contaMenu,#avBtn')){$('#contaMenu').hidden=true;$('#avBtn').setAttribute('aria-expanded','false')}});$('#bSair2').addEventListener('click',sair);
 $('#bDenovo').addEventListener('click',async()=>{const {data:{session}}=await sb.auth.getSession();if(valida(session))iniciar(session);else tela('aLogin')});
