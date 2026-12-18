@@ -718,6 +718,9 @@ function chkTodos(r,modo){const P=partsDe(r.id),temAj=P.some(p=>p.funcao==='ajud
   if(temAj||chkDe(r.id,'ajudante'))h+=chkBloco(r,'ajudante','',sup&&janela(r));
   for(const p of mots)h+=chkBloco(r,'motorista',p.email,false,'Checklist do veículo · '+nomeP(p));
   return h}
+const chkPend=r=>{const P=partsDe(r.id),L=[];if(P.some(p=>p.funcao==='ajudante')&&!chkDe(r.id,'ajudante'))L.push('o checklist dos ajudantes');
+  for(const p of P.filter(p=>p.funcao==='motorista'))if(!chkDe(r.id,'motorista',p.email))L.push('o checklist do veículo de '+nomeP(p));return L};
+const chkAviso=r=>{const L=chkPend(r);if(!L.length)return false;msg('Não dá para finalizar ainda: falta '+L.join(' e ')+'.',true);return true};
 const chkResumo=(r,t)=>{const L=t==='ajudante'?[['',null]]:partsDe(r.id).filter(p=>p.funcao==='motorista').map(p=>[p.email,nomeP(p)]);
   if(t==='ajudante'&&!partsDe(r.id).some(p=>p.funcao==='ajudante')&&!chkDe(r.id,'ajudante'))return '';
   return L.map(([d,n])=>{const c=chkDe(r.id,t,d),pre=n?n+': ':'';if(!c)return pre+'Pendente';const f=itensChk(r,t).filter(([k])=>c.itens?.[k]==='falta').map(([,x])=>x);return pre+(f.length?CHKR[t].faltam+' '+f.join(', '):'Tudo ok')}).join('; ')};
@@ -1176,7 +1179,7 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('button[data-g]');if(c){const g=c.dataset.g,v=c.dataset.v;
     if(g==='mot'||g==='cav'||g==='car'||g==='bau'){sel[g]=sel[g]===v?'':v;openPick=null}else{const arr=sel[g];sel[g]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}rChips();salvaRasc();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(a==='finalizar'){const rr=R.coletas.find(x=>x.id===id);if(rr&&(!rr.agencia||!negOk(rr))){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}abertos.add(id);cancelAb.delete(id);render();return}
+  if(a==='finalizar'){const rr=R.coletas.find(x=>x.id===id);if(rr&&(!rr.agencia||!negOk(rr))){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}if(rr&&chkAviso(rr))return;abertos.add(id);cancelAb.delete(id);render();return}
   if(a==='cancelar'){cancelAb.add(id);render();setTimeout(()=>document.querySelector(`[data-k="mc:${CSS.escape(id)}"]`)?.focus(),0);return}
   if(a==='fechaCancel'){cancelAb.delete(id);render();return}
   if(a==='fechar'){abertos.delete(id);render();return}
@@ -1237,7 +1240,7 @@ document.addEventListener('click',async e=>{
   if(a==='svSaida'){salvaSaida(id);return}
   if(a==='sairP'){dois('p:'+id,()=>{apagaP(id);msg('Você saiu da coleta.')});return}
   const r=R.coletas.find(x=>x.id===id);if(!r)return;
-  if(a==='concluir'){if(!r.agencia||!negOk(r)){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
+  if(a==='concluir'){if(!r.agencia||!negOk(r)){msg('Antes de finalizar, toque em Editar e informe agência e negociação.',true);return}if(chkAviso(r))return;const g=p=>val(p+':'+id,'');const fim=new Date(g('fim')||loc(Date.now())).getTime(),qtd={};
     for(const x of mats(r))qtd[x]={q:num(g('q_'+x)),u:val('u_'+x+':'+id,'m³')};
     const d={...r,fim,qtd,status:'finalizada',obsFim:String(g('ob')).trim()},cv=num(g('cv'));
     if(temNeg(r,'cash')&&cv!==''){d.cashLancado=true;d.cashValor=cv;d.cashMoeda=val('cm:'+id,'BRL')}
