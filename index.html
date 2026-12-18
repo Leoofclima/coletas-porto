@@ -677,7 +677,7 @@ function rCampo(){const ab=R.coletas.filter(r=>r.status==='andamento').sort((a,b
   const cartaoA=r=>{const eu=minha(r.id),id=esc(r.id);
     return `<article class="card">${cab(r)}<p class="meta">Aberta em ${fmt(r.inicio)}</p>${eqBloco(r,p=>p.email===meEmail)}
     ${eu?(edP===eu.id?'':`<div class="acts" style="margin-top:12px"><button class="btn red sm" data-a="sairP" data-id="${esc(eu.id)}">${delKey==='p:'+eu.id?'Toque de novo para sair':'Não participei, sair da coleta'}</button></div>`)
-      :novaP.has(r.id)?formP(r,null,true):`<div class="acts" style="margin-top:12px"><button class="btn" data-a="novaP" data-id="${id}">Participei desta coleta</button></div>`}</article>`};
+      :novaP.has(r.id)?formP(r,null,true):`<div class="acts" style="margin-top:12px"><button class="btn" data-a="novaP" data-id="${id}">Estou na coleta</button></div>`}</article>`};
   const cartaoS=r=>{const eu=minha(r.id),falta=Math.max(0,prazoFim(r)-Date.now()),h=Math.floor(falta/36e5),mi=Math.floor(falta%36e5/6e4);
     return `<article class="card">${cab(r)}<p class="meta">Finalizada em ${fmt(r.finalizadaEm)}</p><span class="prazo">Prazo para informar a saída: até ${fmt(prazoFim(r))} (faltam ${h} h ${pad(mi)} min)</span>
     ${eu.saida||edP===eu.id?eqBloco(r,p=>p.email===meEmail):`${eqBloco(r,()=>false)}<div class="pform"><div class="f"><label>Seu horário de saída da base *</label><input type="datetime-local" data-k="ss|${esc(eu.id)}" value="${esc(val('ss|'+eu.id,loc(Date.now())))}"></div><button class="btn" data-a="svSaida" data-id="${esc(eu.id)}" style="width:100%">Salvar saída</button></div>`}</article>`};
