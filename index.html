@@ -343,7 +343,7 @@ input[type=file]{padding:10px;min-height:auto}
       <label class="chip"><input type="radio" name="tipo" value="saida"><span>Saída</span></label>
     </div>
     <div class="two">
-      <div class="f"><label for="cxValor">Valor</label><div class="qty"><input id="cxValor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="BRL">R$</option><option value="USD">US$</option></select></div></div>
+      <div class="f"><label for="cxValor">Valor</label><div class="qty"><input id="cxValor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="USD" selected>US$</option><option value="BRL">R$</option></select></div></div>
       <div class="f"><label for="cxData">Data</label><input type="date" id="cxData" name="data"></div>
     </div>
     <div class="f"><label for="cxDesc">Descrição</label><input id="cxDesc" name="desc" placeholder="Ex.: combustível, depósito no banco"></div>
@@ -541,7 +541,7 @@ input[type=checkbox],input[type=radio]{min-height:auto}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAT={sludge:'Sludge',garbage:'Garbage',slop:'Slop'},NEG={free:'Free',cash:'In cash',faturado:'Faturado'},UN=['m³','litros','kg','tambores','sacos'];
-const money=(n,m)=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:m||'BRL'});
+const money=(n,m)=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:m||'USD'});
 const pad=n=>String(n).padStart(2,'0');
 const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const hoje=()=>loc(Date.now()).slice(0,10);
@@ -911,7 +911,7 @@ function rFat(){const fx=R.coletas.filter(r=>temNeg(r,'faturado')&&r.fat&&r.stat
     <div class="prox${e.fazer?' go':''}">${esc(e.t)}</div>
     ${e.s!=='concluido'?`<p class="meta">Responsável: ${esc(resp())}</p>`:''}
     ${e.p>=1||e.s==='aguardaInstrucao'?`<div class="f" style="margin:12px 0 0"><label style="font-size:14px">Instrução de faturamento recebida</label><textarea data-k="i:${id}" data-c="instrucao" data-id="${id}" placeholder="Razão social, CNPJ, endereço…">${esc(val('i:'+r.id,f.instrucao))}</textarea></div>`:''}
-    ${e.p>=1?`<div class="frow"><label>Valor (R$)<input inputmode="decimal" data-k="v:${id}" data-c="valor" data-id="${id}" value="${esc(val('v:'+r.id,nfmt(f.valor)))}" placeholder="0,00"></label>
+    ${e.p>=1?`<div class="frow"><label>Valor (US$)<input inputmode="decimal" data-k="v:${id}" data-c="valor" data-id="${id}" value="${esc(val('v:'+r.id,nfmt(f.valor)))}" placeholder="0,00"></label>
     <label>Nº da NF<input data-k="n:${id}" data-c="nf" data-id="${id}" value="${esc(val('n:'+r.id,f.nf))}"></label></div>`:''}
     <div class="acts" style="margin-top:12px">${e.mail?`<button class="btn ${mailId===r.id?'sec ':''}sm" data-a="mail" data-id="${id}">${mailId===r.id?'Fechar e-mail':'Enviar e-mail'}</button>`:''}${e.acts.map(([t,to,st],k)=>`<button class="btn ${e.mail||k?'sec ':''}sm" data-a="etapa" data-id="${id}" data-to="${to}" data-st="${st}">${esc(t)}</button>`).join('')}</div>
     ${mailId===r.id&&e.mail?compositor(r,e):''}
@@ -922,10 +922,10 @@ function rFat(){const fx=R.coletas.filter(r=>temNeg(r,'faturado')&&r.fat&&r.stat
 const pendCx=()=>R.coletas.filter(r=>temNeg(r,'cash')&&!r.cashLancado&&r.status!=='cancelada').sort((a,b)=>a.inicio-b.inicio);
 const doColeta=()=>R.coletas.filter(r=>temNeg(r,'cash')&&r.cashLancado&&r.status!=='cancelada').map(r=>({id:'col:'+r.id,tipo:'entrada',origem:'coleta',coletaId:r.id,navio:r.navio,porto:r.porto,valor:r.cashValor,moeda:r.cashMoeda||'BRL',data:r.fim||r.inicio,conferido:!!r.cashConf}));
 function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()],ms=[...new Set([cxMes,hoje().slice(0,7),...E.map(e=>loc(e.data).slice(0,7))])].sort().reverse();
-  const saldo=m=>E.filter(e=>(e.moeda||'BRL')===m).reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0);
-  const usd=E.some(e=>e.moeda==='USD'),noMes=E.filter(e=>loc(e.data).slice(0,7)===cxMes);
-  const ent=noMes.filter(e=>e.tipo!=='saida'&&(e.moeda||'BRL')==='BRL').reduce((s,e)=>s+(+e.valor||0),0);
-  $('#cxSum').innerHTML=`<div><span>Saldo em caixa</span><b>${money(saldo('BRL'))}</b></div>${usd?`<div><span>Saldo em dólar</span><b>${money(saldo('USD'),'USD')}</b></div>`:''}<div><span>Entradas no mês (R$)</span><b>${money(ent)}</b></div>`;
+  const saldo=m=>E.filter(e=>(e.moeda||'USD')===m).reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0);
+  const brlT=E.some(e=>e.moeda==='BRL'),noMes=E.filter(e=>loc(e.data).slice(0,7)===cxMes);
+  const ent=noMes.filter(e=>e.tipo!=='saida'&&(e.moeda||'USD')==='USD').reduce((s,e)=>s+(+e.valor||0),0);
+  $('#cxSum').innerHTML=`<div><span>Saldo em caixa</span><b>${money(saldo('USD'),'USD')}</b></div>${brlT?`<div><span>Saldo em real</span><b>${money(saldo('BRL'),'BRL')}</b></div>`:''}<div><span>Entradas no mês (US$)</span><b>${money(ent,'USD')}</b></div>`;
   const P=pendCx();
   $('#cxPend').innerHTML=P.length?`<div class="card" style="border-color:var(--warn)"><h3 style="font-size:22px">Coletas in cash sem valor (${P.length})</h3><p class="meta" style="margin:2px 0 4px">A equipe não informou o valor destas. Lance aqui para entrarem no caixa.</p>${P.map(r=>{const id=esc(r.id);
     return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(motDe(r)||'—')}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
@@ -985,7 +985,7 @@ function rPainel(){const ms=[...new Set([pnMes,hoje().slice(0,7),...R.coletas.ma
   const abertos=fx.filter(r=>stF(r)!=='concluido'),aRec=abertos.reduce((s,r)=>s+(+r.fat.valor||0),0),semV=abertos.filter(r=>!r.fat.valor).length;
   const recMes=fx.filter(r=>r.fat.pagoEm&&mesDe(r.fat.pagoEm)===pnMes).reduce((s,r)=>s+(+r.fat.valor||0),0);
   const fazer=fx.filter(r=>grupo(r)==='fazer'),atras=fazer.filter(r=>dias(etapa(r).desde||r.inicio)>2);
-  const cxSaldo=dono?[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()].filter(e=>(e.moeda||'BRL')==='BRL').reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0):null;
+  const cxSaldo=dono?[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()].filter(e=>(e.moeda||'USD')==='USD').reduce((s,e)=>s+(e.tipo==='saida'?-1:1)*(+e.valor||0),0):null;
   $('#pnKpis').innerHTML=`<div><span>Coletas finalizadas</span><b>${fin}</b><small>${and} em andamento · ${canc} canceladas</small></div>
     <div><span>Faturado · Free · In cash</span><b>${neg('faturado')} · ${neg('free')} · ${neg('cash')}</b><small>no mês</small></div>
     <div><span>A receber (faturamento)</span><b>${money(aRec)}</b><small>${abertos.length} ${abertos.length===1?'navio':'navios'} em aberto${semV?` · ${semV} sem valor`:''}</small></div>
@@ -1056,8 +1056,8 @@ async function exportar(){const L=relFiltra();if(!L.length){msg('Nenhuma coleta 
     'OS':r.numero?osN(r):'','Início':r.inicio?fmtD(r.inicio):'','Término':dh(r.fim),'Navio':r.navio||'','Porto':r.porto||'','Píer':r.pier||'','Supervisor':r.supervisor||'','Agência':r.agencia||'',
     'Material':m.map(x=>MAT[x]).join(', '),'Quantidade':q&&q.q!==''&&q.q!=null?+q.q:(m.length>1?matTxt(r).join(', '):''),'Unidade':q?.u||'',
     'Negociação':negTxt(r),'Agência que paga':r.agenciaPagadora||'','Situação':SIT[r.status]||r.status||'',
-    'Etapa do faturamento':r.fat?FS[stF(r)]:'','NF':r.fat?.nf||'','Valor faturado (R$)':r.fat?.valor!==''&&r.fat?.valor!=null?+r.fat.valor:'','Pago em':r.fat?.pagoEm?dh(r.fat.pagoEm):''};
-    if(dono){o['Valor in cash']=r.cashValor!==''&&r.cashValor!=null?+r.cashValor:'';o['Moeda in cash']=temNeg(r,'cash')?(r.cashMoeda==='USD'?'US$':'R$'):''}
+    'Etapa do faturamento':r.fat?FS[stF(r)]:'','NF':r.fat?.nf||'','Valor faturado (US$)':r.fat?.valor!==''&&r.fat?.valor!=null?+r.fat.valor:'','Pago em':r.fat?.pagoEm?dh(r.fat.pagoEm):''};
+    if(dono){o['Valor in cash']=r.cashValor!==''&&r.cashValor!=null?+r.cashValor:'';o['Moeda in cash']=temNeg(r,'cash')?(r.cashMoeda==='BRL'?'R$':'US$'):''}
     Object.assign(o,{'Motorista':motDe(r),'Ajudantes':ajDe(r).join(', '),'Equipe e horários (chegada a saída da base)':equipeTxt(r),'Checklist ajudantes':chkResumo(r,'ajudante'),'Checklist motoristas':chkResumo(r,'motorista'),'Placa do cavalo':cavDe(r),'Placa da carreta / tanque':carDe(r),'Placa do baú':bauDe(r),'Motivo do cancelamento':r.motivoCancel||'','Observações':[r.obs,r.obsFim].filter(Boolean).join(' / ')});return o});
   const ws=XLSX.utils.json_to_sheet(linhas);ws['!cols']=Object.keys(linhas[0]).map(k=>({wch:Math.min(40,Math.max(k.length+2,...linhas.map(l=>String(l[k]??'').length+1)))}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Coletas');XLSX.writeFile(wb,`coletas_${rel.de||'inicio'}_a_${rel.ate||'hoje'}.xlsx`);msg('Planilha baixada.')}
