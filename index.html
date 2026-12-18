@@ -177,6 +177,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
 body.campo nav.tabs{display:none}
 .pushB{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--g);border-radius:14px;padding:14px;margin:4px 0 14px;box-shadow:inset 4px 0 0 var(--g)}
 .pushB p{margin:0;flex:1 1 220px}
+.qty .un{display:grid;place-items:center;min-width:76px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--card);color:var(--ink)}
 .chkB{border-radius:12px;padding:12px 14px;margin-top:12px}
 .chkB.ok{background:var(--gl);border:1.5px solid var(--g)}.chkB.ok b.t{color:var(--g2)}
 .chkB.pend{background:light-dark(#fff0dc,#3a2a12);border:1.5px solid var(--warn)}.chkB.pend b.t{color:var(--warn)}
@@ -237,7 +238,7 @@ body.campo nav.tabs{display:none}
     <label class="chip"><input type="radio" name="negG" value="faturado"><span>Faturado</span></label></div>
   </div></fieldset>
   <div class="box" id="cashBox" hidden>
-    <div class="f"><label for="valor">Valor recebido em dinheiro</label><div class="qty"><input id="valor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="USD" selected>US$</option><option value="BRL">R$</option></select></div>
+    <div class="f"><label for="valor">Valor recebido em dinheiro</label><div class="qty"><input id="valor" name="valor" inputmode="decimal" placeholder="0,00"><input type="hidden" name="moeda" value="USD"><span class="un" aria-label="Moeda: dólar">US$</span></div>
     <small class="meta" id="cashNota">Entra no controle de caixa. Pode deixar em branco e informar no fim da coleta.</small></div>
   </div>
   <div class="box" id="fatBox" hidden>
@@ -343,7 +344,7 @@ input[type=file]{padding:10px;min-height:auto}
       <label class="chip"><input type="radio" name="tipo" value="saida"><span>Saída</span></label>
     </div>
     <div class="two">
-      <div class="f"><label for="cxValor">Valor</label><div class="qty"><input id="cxValor" name="valor" inputmode="decimal" placeholder="0,00"><select name="moeda" aria-label="Moeda"><option value="USD" selected>US$</option><option value="BRL">R$</option></select></div></div>
+      <div class="f"><label for="cxValor">Valor</label><div class="qty"><input id="cxValor" name="valor" inputmode="decimal" placeholder="0,00"><input type="hidden" name="moeda" value="USD"><span class="un" aria-label="Moeda: dólar">US$</span></div></div>
       <div class="f"><label for="cxData">Data</label><input type="date" id="cxData" name="data"></div>
     </div>
     <div class="f"><label for="cxDesc">Descrição</label><input id="cxDesc" name="desc" placeholder="Ex.: combustível, depósito no banco"></div>
@@ -568,7 +569,7 @@ let tm;function msg(t,err){const m=$('#msg');m.textContent=t;m.className='show'+
 function status(){const s=$('#st'),t=$('#stTxt');
   const nf=fila.length+(typeof filaP!=='undefined'?filaP.length:0)+(typeof filaC!=='undefined'?filaC.length:0);
   if(nf){s.className='st fila';t.textContent=`${nf} ${nf>1?'registros aguardando':'registro aguardando'} envio · ficam salvos neste aparelho`}
-  else if(db&&ligado){s.className='st on';t.textContent='Conectado'}
+  else if(db&&ligado){s.className='st on';t.textContent='Conectado'+(meFuncao&&typeof FN!=='undefined'&&FN[meFuncao]?' · '+FN[meFuncao]:'')}
   else if(db){s.className='st';t.textContent=navigator.onLine===false?'Sem internet · registros ficam no aparelho':'Conectando…'}
   else{s.className='st';t.textContent='Conectando…'}}
 function merge(){try{if(meEmail)localStorage.setItem('coletas.sb.cache',JSON.stringify({email:meEmail,coletas:remote.coletas,cad:remote.cad,caixa:dono?remote.caixa:[],part:remoteP,chk:remoteC}))}catch(e){}
@@ -804,7 +805,7 @@ function rAnd(){const L=R.coletas.filter(r=>r.status==='andamento').sort((a,b)=>
     ${abertos.has(r.id)?`<div class="fimf">
       <div class="f"><label>Término</label><input type="datetime-local" ${k('fim')} value="${esc(val('fim:'+r.id,loc(Date.now())))}"></div>
       ${mats(r).map(x=>`<div class="f"><label>${MAT[x]} (quantidade)</label><div class="qty"><input inputmode="decimal" ${k('q_'+x)} value="${esc(val('q_'+x+':'+r.id))}" aria-label="Quantidade ${MAT[x]}"><select ${k('u_'+x)} aria-label="Unidade">${opts(UN,val('u_'+x+':'+r.id,'m³'))}</select></div></div>`).join('')}
-      ${temNeg(r,'cash')&&!r.cashLancado?`<div class="f"><label>Valor recebido em dinheiro</label><div class="qty"><input inputmode="decimal" ${k('cv')} value="${esc(val('cv:'+r.id))}" placeholder="0,00" aria-label="Valor"><select ${k('cm')} aria-label="Moeda">${opts([['USD','US$'],['BRL','R$']],val('cm:'+r.id,'USD'))}</select></div></div>`:''}
+      ${temNeg(r,'cash')&&!r.cashLancado?`<div class="f"><label>Valor recebido em dinheiro</label><div class="qty"><input inputmode="decimal" ${k('cv')} value="${esc(val('cv:'+r.id))}" placeholder="0,00" aria-label="Valor"><span class="un" aria-label="Moeda: dólar">US$</span></div></div>`:''}
       <div class="f"><label>Observações finais</label><textarea ${k('ob')}>${esc(val('ob:'+r.id))}</textarea></div>
       <div class="acts"><button class="btn" data-a="concluir" data-id="${id}">Concluir coleta</button><button class="btn sec" data-a="fechar" data-id="${id}">Voltar</button></div></div>`
     :cancelAb.has(r.id)?`<div class="cancelf"><div class="f" style="margin-bottom:12px"><label>Motivo do cancelamento *</label><textarea ${k('mc')} placeholder="Ex.: navio desatracou antes da coleta">${esc(val('mc:'+r.id))}</textarea></div>
@@ -929,7 +930,7 @@ function rCx(){const E=[...R.caixa.filter(e=>e.origem!=='coleta'),...doColeta()]
   const P=pendCx();
   $('#cxPend').innerHTML=P.length?`<div class="card" style="border-color:var(--warn)"><h3 style="font-size:22px">Coletas in cash sem valor (${P.length})</h3><p class="meta" style="margin:2px 0 4px">A equipe não informou o valor destas. Lance aqui para entrarem no caixa.</p>${P.map(r=>{const id=esc(r.id);
     return `<div class="cx"><div><b>${esc(r.navio)}</b><p class="meta">${esc(r.porto)} · ${fmtD(r.fim||r.inicio)} · motorista ${esc(motDe(r)||'—')}${r.status==='andamento'?' · em andamento':''}</p></div><span class="v">sem valor</span>
-    <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><select data-k="pm:${id}" aria-label="Moeda">${opts([['USD','US$'],['BRL','R$']],val('pm:'+r.id,r.cashMoeda||'USD'))}</select><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
+    <div class="ops" style="display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;width:100%"><input inputmode="decimal" data-k="pv:${id}" value="${esc(val('pv:'+r.id,nfmt(r.cashValor)))}" placeholder="0,00" aria-label="Valor"><span class="un" aria-label="Moeda: dólar">US$</span><button class="btn sm" data-a="lancar" data-id="${id}">Lançar</button></div></div>`}).join('')}</div>`:'';
   $('#cxMes').innerHTML=ms.map(m=>{const [y,mm]=m.split('-');return `<option value="${m}"${m===cxMes?' selected':''}>${new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`}).join('');
   const L=noMes.sort((a,b)=>b.data-a.data);
   $('#cxList').innerHTML=L.length?L.map(e=>{const id=esc(e.id),s=e.tipo==='saida';
