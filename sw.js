@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir mesmo sem internet no cais e mostra as notificações.
-const CACHE = 'coletas-v29';
+const CACHE = 'coletas-v30';
 const ARQS = ['./', './index.html', './supabase.min.js', './xlsx.mini.min.js', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return; // Supabase e fontes vão direto pela rede
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: 'no-cache' }).then(r => { // sempre confere com o servidor se há versão nova
       const copia = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copia));
       return r;
